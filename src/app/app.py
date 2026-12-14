@@ -50,7 +50,7 @@ def handle_request_too_large(_error):
         jsonify(
             {
                 "error": "payload_too_large",
-                "message": "O arquivo enviado é grande demais.",
+                "message": "The uploaded file is too large.",
                 "code": "REQUEST_TOO_LARGE",
             }
         ),

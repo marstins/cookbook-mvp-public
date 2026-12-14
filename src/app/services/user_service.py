@@ -40,14 +40,14 @@ class UserService:
         existing_user_by_email = self._user_repository.get_by_email(str(data.email))
         if existing_user_by_email:
             raise ConflictError(
-                "E-mail fornecido já cadastrado",
+                "Email already registered",
                 code="EMAIL_ALREADY_REGISTERED",
             )
 
         existing_user_by_name = self._user_repository.get_by_name(data.name)
         if existing_user_by_name:
             raise ConflictError(
-                "Nome fornecido já cadastrado",
+                "Name already registered",
                 code="NAME_ALREADY_REGISTERED",
             )
 
@@ -75,7 +75,7 @@ class UserService:
         user = self._user_repository.get_by_id(user_id)
         if user is None:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
         return self._user_public_mapper.map_to_public(user)
@@ -84,20 +84,20 @@ class UserService:
     def update_password(self, user_id: str, data: UpdateUserPasswordDTO) -> UserPublic:
         if data.new_password == data.old_password:
             raise ConflictError(
-                "A nova senha não pode ser igual a senha antiga",
+                "The new password cannot be the same as the old password",
                 code="IDENTICAL_PASSWORDS_REGISTERED",
             )
 
         user = self._user_repository.get_by_id(user_id)
         if user is None:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
 
         if str(data.email) != user.email:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
 
@@ -105,7 +105,7 @@ class UserService:
             data.old_password, user.password_hash
         ):
             raise ConflictError(
-                "Senha atual incorreta",
+                "Current password is incorrect",
                 code="INVALID_PASSWORD",
             )
 
@@ -114,7 +114,7 @@ class UserService:
             updated_user = self._user_repository.update_password(user_id, new_hash)
             if updated_user is None:
                 raise NotFoundError(
-                    "Usuário não encontrado",
+                    "User not found",
                     code="USER_NOT_FOUND",
                 )
             db.session.commit()
@@ -132,26 +132,26 @@ class UserService:
         existing_name_user = self._user_repository.get_by_name(data.new_name)
         if existing_name_user is not None and existing_name_user.id != user_id:
             raise ConflictError(
-                "Nome fornecido já cadastrado",
+                "Name already registered",
                 code="NAME_ALREADY_REGISTERED",
             )
 
         user = self._user_repository.get_by_id(user_id)
         if user is None:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
 
         if str(data.email) != user.email:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
 
         if data.new_name == user.name:
             raise ConflictError(
-                "Novo nome não pode ser igual ao antigo",
+                "The new name cannot be the same as the old name",
                 code="IDENTICAL_NAME",
             )
 
@@ -159,7 +159,7 @@ class UserService:
             updated_user = self._user_repository.update_name(user_id, data.new_name)
             if updated_user is None:
                 raise NotFoundError(
-                    "Usuário não encontrado",
+                    "User not found",
                     code="USER_NOT_FOUND",
                 )
             db.session.commit()
@@ -177,7 +177,7 @@ class UserService:
         user = self._user_repository.get_by_id(user_id)
         if user is None:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
         try:
@@ -198,6 +198,6 @@ class UserService:
         except SQLAlchemyError:
             db.session.rollback()
             raise PersistenceError(
-                "Falha ao persistir a exclusão do usuário.",
+                "Failed to persist the user deletion.",
                 code="USER_DELETE_PERSISTENCE_ERROR",
             ) from None

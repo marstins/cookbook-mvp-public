@@ -19,7 +19,7 @@
     var viewBtn = h(
       "button",
       { type: "button", className: "btn btn-primary btn-sm btn-view-recipe" },
-      "Ver receita"
+      "View recipe"
     );
 
     viewBtn.addEventListener("click", function () {
@@ -29,9 +29,9 @@
     var bodyChildren = [
       h("h3", { className: "recipe-card-title" }, recipe.title),
       h("p", { className: "recipe-card-desc" }, recipe.description),
-      h("span", { className: "recipe-card-label" }, "Ingredientes"),
+      h("span", { className: "recipe-card-label" }, "Ingredients"),
       ingredientsList,
-      h("span", { className: "recipe-card-label" }, "Modo de preparo"),
+      h("span", { className: "recipe-card-label" }, "Preparation"),
       h("p", { className: "recipe-card-instructions" }, recipe.instructions),
     ];
 
@@ -39,13 +39,13 @@
       var originalLink = h(
         "a",
         { href: "#/recipe/" + recipe.original_recipe_id, className: "original-recipe-link" },
-        "Receita original"
+        "Original recipe"
       );
 
       bodyChildren.push(
         h("p", { className: "recipe-card-original" }, [
           originalLink,
-          " por " + recipe.original_author_name,
+          " by " + recipe.original_author_name,
         ])
       );
     }
@@ -65,7 +65,7 @@
     var prevBtn = h(
       "button",
       { type: "button", className: "btn btn-secondary btn-sm" },
-      "Anterior"
+      "Previous"
     );
     prevBtn.disabled = pag.page <= 1;
     prevBtn.addEventListener("click", function () {
@@ -73,13 +73,13 @@
     });
 
     var pageInfo = h("span", { className: "pagination-info" },
-      "Página " + pag.page + " de " + pag.total_pages
+      "Page " + pag.page + " of " + pag.total_pages
     );
 
     var nextBtn = h(
       "button",
       { type: "button", className: "btn btn-secondary btn-sm" },
-      "Próxima"
+      "Next"
     );
     nextBtn.disabled = pag.page >= pag.total_pages;
     nextBtn.addEventListener("click", function () {
@@ -87,7 +87,7 @@
     });
 
     var totalInfo = h("span", { className: "pagination-total" },
-      pag.total_items + (pag.total_items === 1 ? " receita" : " receitas")
+      pag.total_items + (pag.total_items === 1 ? " recipe" : " recipes")
     );
 
     container.append(prevBtn, pageInfo, nextBtn, totalInfo);
@@ -95,12 +95,12 @@
 
   App.pages.renderDiscover = function renderDiscover(container) {
     var grid = h("div", { className: "recipe-grid" });
-    var emptyMsg = h("p", { className: "page-empty" }, "Carregando receitas...");
+    var emptyMsg = h("p", { className: "page-empty" }, "Loading recipes...");
     var pagination = h("div", { className: "pagination" });
 
     var page = h("div", { className: "page" }, [
-      h("h1", { className: "page-title" }, "Descobrir"),
-      h("p", { className: "page-subtitle" }, "Explore receitas compartilhadas por outros usuários."),
+      h("h1", { className: "page-title" }, "Discover"),
+      h("p", { className: "page-subtitle" }, "Explore recipes shared by other users."),
       emptyMsg,
       grid,
       pagination,
@@ -110,7 +110,7 @@
 
     function loadPage(pageNum) {
       grid.innerHTML = "";
-      emptyMsg.textContent = "Carregando receitas...";
+      emptyMsg.textContent = "Loading recipes...";
       pagination.innerHTML = "";
 
       App.http
@@ -123,8 +123,8 @@
 
           if (!recipes || recipes.length === 0) {
             emptyMsg.textContent = pageNum === 1
-              ? "Nenhuma receita pública encontrada."
-              : "Nenhuma receita nesta página.";
+              ? "No public recipes found."
+              : "No recipes on this page.";
             if (pag.total_pages > 0) {
               renderPagination(pagination, pag, loadPage);
             }
@@ -138,7 +138,7 @@
           renderPagination(pagination, pag, loadPage);
         })
         .catch(function () {
-          emptyMsg.textContent = "Erro ao carregar receitas.";
+          emptyMsg.textContent = "Error loading recipes.";
         });
     }
 

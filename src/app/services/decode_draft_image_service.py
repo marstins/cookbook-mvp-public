@@ -3,8 +3,8 @@ from requests.exceptions import RequestException
 
 from app.domain.exceptions import ExternalServiceError
 
-_UNREADABLE = "Não foi possível extrair o texto da imagem."
-_UNAVAILABLE = "O serviço de extração de texto está indisponível."
+_UNREADABLE = "Could not extract text from the image."
+_UNAVAILABLE = "The text extraction service is unavailable."
 
 
 class DecodeDraftImageService:
@@ -14,7 +14,7 @@ class DecodeDraftImageService:
     def decode_draft_image(self, source_data: str) -> str:
         if not self._api_key:
             raise ExternalServiceError(
-                "O serviço de extração de texto não está configurado.",
+                "The text extraction service is not configured.",
                 code="OCR_NOT_CONFIGURED",
             )
 
@@ -24,7 +24,7 @@ class DecodeDraftImageService:
                 headers={"apikey": self._api_key},
                 data={
                     "base64Image": source_data,
-                    "language": "por",
+                    "language": "eng",
                     "OCREngine": 3,
                     "isTable": True,
                 },

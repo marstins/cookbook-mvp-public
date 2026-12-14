@@ -29,7 +29,7 @@ def get_all():
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao serializar usuários.",
+                    "message": "Failed to serialize users.",
                     "code": "INTERNAL_VALIDATION_ERROR",
                 }
             ),
@@ -69,7 +69,7 @@ def create_user():
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao processar ou serializar o usuário.",
+                    "message": "Failed to process or serialize the user.",
                     "code": "INTERNAL_VALIDATION_ERROR",
                 }
             ),
@@ -100,7 +100,7 @@ def get_user_by_id(user_id: str):
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao serializar o usuário.",
+                    "message": "Failed to serialize the user.",
                     "code": "INTERNAL_VALIDATION_ERROR",
                 }
             ),
@@ -151,7 +151,7 @@ def update_user_password(user_id: str):
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao processar ou serializar o usuário.",
+                    "message": "Failed to process or serialize the user.",
                     "code": "INTERNAL_VALIDATION_ERROR",
                 }
             ),
@@ -202,7 +202,7 @@ def update_user_name(user_id: str):
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao processar ou serializar o usuário.",
+                    "message": "Failed to process or serialize the user.",
                     "code": "INTERNAL_VALIDATION_ERROR",
                 }
             ),

@@ -2,42 +2,42 @@ from flask import jsonify
 from pydantic import ValidationError
 
 FIELD_LABELS = {
-    "title": "Título",
-    "description": "Descrição",
-    "instructions": "Modo de preparo",
-    "ingredients": "Ingredientes",
-    "is_public": "Receita pública",
-    "recipe_id": "Receita",
-    "source_data": "Arquivo",
-    "name": "Nome",
-    "new_name": "Novo nome",
-    "email": "E-mail",
-    "password": "Senha",
-    "old_password": "Senha atual",
-    "new_password": "Nova senha",
-    "page": "Página",
-    "per_page": "Itens por página",
+    "title": "Title",
+    "description": "Description",
+    "instructions": "Instructions",
+    "ingredients": "Ingredients",
+    "is_public": "Public recipe",
+    "recipe_id": "Recipe",
+    "source_data": "File",
+    "name": "Name",
+    "new_name": "New name",
+    "email": "Email",
+    "password": "Password",
+    "old_password": "Current password",
+    "new_password": "New password",
+    "page": "Page",
+    "per_page": "Items per page",
 }
 
 TYPE_ERRORS = {
-    "string_type": "deve ser um texto",
-    "bool_type": "deve ser verdadeiro ou falso",
-    "bool_parsing": "deve ser verdadeiro ou falso",
-    "int_type": "deve ser um número inteiro",
-    "int_parsing": "deve ser um número inteiro",
-    "list_type": "deve ser uma lista",
-    "dict_type": "formato inválido",
-    "model_type": "formato inválido",
+    "string_type": "must be text",
+    "bool_type": "must be true or false",
+    "bool_parsing": "must be true or false",
+    "int_type": "must be an integer",
+    "int_parsing": "must be an integer",
+    "list_type": "must be a list",
+    "dict_type": "invalid format",
+    "model_type": "invalid format",
 }
 
 
 def _field_label(loc: tuple) -> str:
     if len(loc) >= 2 and loc[0] == "ingredients" and isinstance(loc[1], int):
-        return f"Ingrediente {loc[1] + 1}"
+        return f"Ingredient {loc[1] + 1}"
     for part in reversed(loc):
         if isinstance(part, str):
             return FIELD_LABELS.get(part, part)
-    return "Requisição"
+    return "Request"
 
 
 def _describe(error: dict) -> str:
@@ -45,35 +45,35 @@ def _describe(error: dict) -> str:
     ctx = error.get("ctx") or {}
 
     if kind == "missing":
-        return "obrigatório"
+        return "required"
     if kind == "string_too_short":
         minimum = ctx.get("min_length", 1)
         if minimum <= 1:
-            return "obrigatório"
-        return f"mínimo de {minimum} caracteres"
+            return "required"
+        return f"minimum of {minimum} characters"
     if kind == "string_too_long":
-        return f"máximo de {ctx.get('max_length')} caracteres"
+        return f"maximum of {ctx.get('max_length')} characters"
     if kind == "too_short":
         minimum = ctx.get("min_length", 1)
-        noun = "ingrediente" if error["loc"] and error["loc"][-1] == "ingredients" else "item"
-        return f"adicione ao menos {minimum} {noun}" + ("" if minimum == 1 else "s")
+        noun = "ingredient" if error["loc"] and error["loc"][-1] == "ingredients" else "item"
+        return f"add at least {minimum} {noun}" + ("" if minimum == 1 else "s")
     if kind == "too_long":
-        return f"no máximo {ctx.get('max_length')} itens"
+        return f"at most {ctx.get('max_length')} items"
     if kind == "string_pattern_mismatch":
         if error["loc"] and error["loc"][-1] == "source_data":
-            return "envie um arquivo PNG, JPG ou PDF"
-        return "formato inválido"
+            return "upload a PNG, JPG or PDF file"
+        return "invalid format"
     if kind == "value_error" and "email" in error.get("msg", "").lower():
-        return "e-mail inválido"
+        return "invalid email"
     if kind == "greater_than_equal":
-        return f"deve ser no mínimo {ctx.get('ge')}"
+        return f"must be at least {ctx.get('ge')}"
     if kind == "greater_than":
-        return f"deve ser maior que {ctx.get('gt')}"
+        return f"must be greater than {ctx.get('gt')}"
     if kind == "less_than_equal":
-        return f"deve ser no máximo {ctx.get('le')}"
+        return f"must be at most {ctx.get('le')}"
     if kind == "less_than":
-        return f"deve ser menor que {ctx.get('lt')}"
-    return TYPE_ERRORS.get(kind, "valor inválido")
+        return f"must be less than {ctx.get('lt')}"
+    return TYPE_ERRORS.get(kind, "invalid value")
 
 
 def translate_errors(exc: ValidationError) -> list[dict]:

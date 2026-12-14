@@ -29,13 +29,13 @@
     }
 
     if (ingredients.length === 0) {
-      ingredientsList.append(h("li", {}, "Nenhum ingrediente"));
+      ingredientsList.append(h("li", {}, "No ingredients"));
     }
 
     var editBtn = h(
       "button",
       { type: "button", className: "btn btn-primary btn-sm btn-view-recipe" },
-      "Editar"
+      "Edit"
     );
 
     editBtn.addEventListener("click", function (e) {
@@ -48,8 +48,8 @@
       {
         type: "button",
         className: "btn-icon-delete",
-        "aria-label": "Excluir rascunho",
-        title: "Excluir rascunho",
+        "aria-label": "Delete draft",
+        title: "Delete draft",
       },
       [icon(TRASH_ICON)]
     );
@@ -58,9 +58,9 @@
       e.stopPropagation();
 
       App.confirmDialog({
-        title: "Excluir rascunho?",
-        message: "O rascunho \"" + (draft.title || "Sem título") + "\" será excluído. Essa ação não pode ser desfeita.",
-        confirmLabel: "Excluir",
+        title: "Delete draft?",
+        message: "The draft \"" + (draft.title || "Untitled") + "\" will be deleted. This action cannot be undone.",
+        confirmLabel: "Delete",
       }).then(function (confirmed) {
         if (!confirmed) return;
 
@@ -74,7 +74,7 @@
           .catch(function (err) {
             deleteBtn.disabled = false;
             var data = err.data;
-            var msg = data && data.message ? data.message : "Erro ao excluir rascunho.";
+            var msg = data && data.message ? data.message : "Error deleting draft.";
             alert(msg);
           });
       });
@@ -82,12 +82,12 @@
 
     var card = h("div", { className: "recipe-card recipe-card--clickable" }, [
       h("div", { className: "recipe-card-body" }, [
-        h("h3", { className: "recipe-card-title" }, draft.title || "Sem título"),
-        h("p", { className: "recipe-card-desc" }, draft.description || "Sem descrição"),
-        h("span", { className: "recipe-card-label" }, "Ingredientes"),
+        h("h3", { className: "recipe-card-title" }, draft.title || "Untitled"),
+        h("p", { className: "recipe-card-desc" }, draft.description || "No description"),
+        h("span", { className: "recipe-card-label" }, "Ingredients"),
         ingredientsList,
-        h("span", { className: "recipe-card-label" }, "Modo de preparo"),
-        h("p", { className: "recipe-card-instructions" }, draft.instructions || "Sem instruções"),
+        h("span", { className: "recipe-card-label" }, "Preparation"),
+        h("p", { className: "recipe-card-instructions" }, draft.instructions || "No instructions"),
       ]),
       h("div", { className: "recipe-card-footer" }, [
         deleteBtn,
@@ -108,7 +108,7 @@
     var prevBtn = h(
       "button",
       { type: "button", className: "btn btn-secondary btn-sm" },
-      "Anterior"
+      "Previous"
     );
     prevBtn.disabled = pag.page <= 1;
     prevBtn.addEventListener("click", function () {
@@ -116,13 +116,13 @@
     });
 
     var pageInfo = h("span", { className: "pagination-info" },
-      "Página " + pag.page + " de " + pag.total_pages
+      "Page " + pag.page + " of " + pag.total_pages
     );
 
     var nextBtn = h(
       "button",
       { type: "button", className: "btn btn-secondary btn-sm" },
-      "Próxima"
+      "Next"
     );
     nextBtn.disabled = pag.page >= pag.total_pages;
     nextBtn.addEventListener("click", function () {
@@ -130,7 +130,7 @@
     });
 
     var totalInfo = h("span", { className: "pagination-total" },
-      pag.total_items + (pag.total_items === 1 ? " rascunho" : " rascunhos")
+      pag.total_items + (pag.total_items === 1 ? " draft" : " drafts")
     );
 
     container.append(prevBtn, pageInfo, nextBtn, totalInfo);
@@ -141,12 +141,12 @@
     var user = store.get("user");
 
     var grid = h("div", { className: "recipe-grid" });
-    var emptyMsg = h("p", { className: "page-empty" }, "Carregando rascunhos...");
+    var emptyMsg = h("p", { className: "page-empty" }, "Loading drafts...");
     var pagination = h("div", { className: "pagination" });
 
     var page = h("div", { className: "page" }, [
-      h("h1", { className: "page-title" }, "Rascunhos"),
-      h("p", { className: "page-subtitle" }, "Importações e edições que ainda não viraram receita."),
+      h("h1", { className: "page-title" }, "Drafts"),
+      h("p", { className: "page-subtitle" }, "Imports and edits that haven't become recipes yet."),
       emptyMsg,
       grid,
       pagination,
@@ -156,7 +156,7 @@
 
     function loadPage(pageNum) {
       grid.innerHTML = "";
-      emptyMsg.textContent = "Carregando rascunhos...";
+      emptyMsg.textContent = "Loading drafts...";
       pagination.innerHTML = "";
 
       App.http
@@ -169,8 +169,8 @@
 
           if (!drafts || drafts.length === 0) {
             emptyMsg.textContent = pageNum === 1
-              ? "Você ainda não tem rascunhos."
-              : "Nenhum rascunho nesta página.";
+              ? "You don't have any drafts yet."
+              : "No drafts on this page.";
             if (pag && pag.total_pages > 0) {
               renderPagination(pagination, pag, loadPage);
             }
@@ -186,7 +186,7 @@
           renderPagination(pagination, pag, loadPage);
         })
         .catch(function () {
-          emptyMsg.textContent = "Erro ao carregar rascunhos.";
+          emptyMsg.textContent = "Error loading drafts.";
         });
     }
 

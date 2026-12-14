@@ -1,4 +1,4 @@
-"""Cookbook API — especificação OpenAPI 3.0 gerada em código (sem anotações nos blueprints)."""
+"""Cookbook API — OpenAPI 3.0 specification generated in code (no annotations in the blueprints)."""
 
 
 def build_openapi_spec() -> dict:
@@ -8,18 +8,18 @@ def build_openapi_spec() -> dict:
             "title": "Cookbook API",
             "version": "1.0.0",
             "description": (
-                "Cookbook API: serviço HTTP de usuários, autenticação, receitas "
-                "(públicas, privadas e descoberta) e rascunhos importados por "
-                "foto via OCR.space."
+                "Cookbook API: HTTP service for users, authentication, recipes "
+                "(public, private and discovery) and drafts imported from "
+                "photos via OCR.space."
             ),
         },
-        "servers": [{"url": "/", "description": "Mesma origem da aplicação Flask"}],
+        "servers": [{"url": "/", "description": "Same origin as the Flask application"}],
         "tags": [
-            {"name": "Sistema"},
-            {"name": "Usuários"},
-            {"name": "Autenticação"},
-            {"name": "Receitas"},
-            {"name": "Rascunhos"},
+            {"name": "System"},
+            {"name": "Users"},
+            {"name": "Authentication"},
+            {"name": "Recipes"},
+            {"name": "Drafts"},
         ],
         "paths": _paths(),
         "components": {
@@ -203,8 +203,8 @@ def _schemas() -> dict:
                 "source_data": {
                     "type": "string",
                     "description": (
-                        "Arquivo da receita como data URI em base64. Tipos aceitos: "
-                        "image/jpeg, image/png e application/pdf. Arquivo de até 1 MiB."
+                        "Recipe file as a base64 data URI. Accepted types: "
+                        "image/jpeg, image/png and application/pdf. File up to 1 MiB."
                     ),
                     "pattern": r"^data:(image/jpeg|image/png|application/pdf);base64,[A-Za-z0-9+/]+=*$",
                     "example": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQ...",
@@ -215,8 +215,8 @@ def _schemas() -> dict:
         "UpdateDraftBody": {
             "type": "object",
             "description": (
-                "Sem os limites de receita, porque o texto do OCR costuma passar "
-                "deles. Os limites de receita valem ao criar a receita a partir do rascunho."
+                "Without the recipe limits, because OCR text usually exceeds "
+                "them. The recipe limits apply when creating the recipe from the draft."
             ),
             "properties": {
                 "title": {"type": "string", "nullable": True, "maxLength": 255},
@@ -254,8 +254,8 @@ def _schemas() -> dict:
                 "error": {"type": "string", "example": "validation_error"},
                 "message": {
                     "type": "string",
-                    "description": "Todas as mensagens de `errors`, juntas.",
-                    "example": "Título: máximo de 40 caracteres. Ingrediente 3: obrigatório.",
+                    "description": "All `errors` messages, joined.",
+                    "example": "Title: maximum of 40 characters. Ingredient 3: required.",
                 },
                 "code": {"type": "string", "example": "VALIDATION_ERROR"},
                 "errors": {
@@ -264,7 +264,7 @@ def _schemas() -> dict:
                         "type": "object",
                         "properties": {
                             "field": {"type": "string", "example": "ingredients.2.description"},
-                            "message": {"type": "string", "example": "Ingrediente 3: obrigatório."},
+                            "message": {"type": "string", "example": "Ingredient 3: required."},
                         },
                     },
                 },
@@ -279,12 +279,12 @@ def _paths() -> dict:
             "get": {
                 "tags": ["Sistema"],
                 "summary": "Health check",
-                "responses": {"200": {"description": "API no ar", "content": {"text/plain": {"schema": {"type": "string"}}}}},
+                "responses": {"200": {"description": "API is up", "content": {"text/plain": {"schema": {"type": "string"}}}}},
             }
         },
         "/auth/": {
             "post": {
-                "tags": ["Autenticação"],
+                "tags": ["Authentication"],
                 "summary": "Login",
                 "requestBody": {
                     "required": True,
@@ -292,15 +292,15 @@ def _paths() -> dict:
                 },
                 "responses": {
                     "200": {
-                        "description": "Usuário autenticado",
+                        "description": "Authenticated user",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserPublic"}}},
                     },
                     "401": {
-                        "description": "Credenciais inválidas",
+                        "description": "Invalid credentials",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Payload inválido",
+                        "description": "Invalid payload",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -308,11 +308,11 @@ def _paths() -> dict:
         },
         "/users/": {
             "get": {
-                "tags": ["Usuários"],
-                "summary": "Listar usuários",
+                "tags": ["Users"],
+                "summary": "List users",
                 "responses": {
                     "200": {
-                        "description": "Lista",
+                        "description": "List",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -325,8 +325,8 @@ def _paths() -> dict:
                 },
             },
             "post": {
-                "tags": ["Usuários"],
-                "summary": "Criar usuário",
+                "tags": ["Users"],
+                "summary": "Create user",
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -335,15 +335,15 @@ def _paths() -> dict:
                 },
                 "responses": {
                     "201": {
-                        "description": "Criado",
+                        "description": "Created",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserPublic"}}},
                     },
                     "409": {
-                        "description": "Conflito (e-mail ou nome)",
+                        "description": "Conflict (email or name)",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -352,26 +352,26 @@ def _paths() -> dict:
         "/users/{user_id}": {
             "parameters": [{"name": "user_id", "in": "path", "required": True, "schema": {"type": "string"}}],
             "get": {
-                "tags": ["Usuários"],
-                "summary": "Obter usuário",
+                "tags": ["Users"],
+                "summary": "Get user",
                 "responses": {
                     "200": {
                         "description": "OK",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserPublic"}}},
                     },
                     "404": {
-                        "description": "Não encontrado",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                 },
             },
             "delete": {
-                "tags": ["Usuários"],
-                "summary": "Excluir usuário",
+                "tags": ["Users"],
+                "summary": "Delete user",
                 "responses": {
-                    "204": {"description": "Sem corpo"},
+                    "204": {"description": "No body"},
                     "404": {
-                        "description": "Não encontrado",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                 },
@@ -380,8 +380,8 @@ def _paths() -> dict:
         "/users/{user_id}/change-name": {
             "parameters": [{"name": "user_id", "in": "path", "required": True, "schema": {"type": "string"}}],
             "patch": {
-                "tags": ["Usuários"],
-                "summary": "Alterar nome",
+                "tags": ["Users"],
+                "summary": "Change name",
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -394,15 +394,15 @@ def _paths() -> dict:
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserPublic"}}},
                     },
                     "404": {
-                        "description": "Não encontrado",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "409": {
-                        "description": "Conflito",
+                        "description": "Conflict",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -411,8 +411,8 @@ def _paths() -> dict:
         "/users/{user_id}/change-password": {
             "parameters": [{"name": "user_id", "in": "path", "required": True, "schema": {"type": "string"}}],
             "patch": {
-                "tags": ["Usuários"],
-                "summary": "Alterar senha",
+                "tags": ["Users"],
+                "summary": "Change password",
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -425,15 +425,15 @@ def _paths() -> dict:
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/UserPublic"}}},
                     },
                     "404": {
-                        "description": "Não encontrado",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "409": {
-                        "description": "Senha incorreta ou regra de negócio",
+                        "description": "Incorrect password or business rule",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -441,11 +441,11 @@ def _paths() -> dict:
         },
         "/recipes/": {
             "get": {
-                "tags": ["Receitas"],
-                "summary": "Listar todas as receitas",
+                "tags": ["Recipes"],
+                "summary": "List all recipes",
                 "responses": {
                     "200": {
-                        "description": "Lista",
+                        "description": "List",
                         "content": {
                             "application/json": {
                                 "schema": {"type": "array", "items": {"$ref": "#/components/schemas/RecipePublic"}},
@@ -455,8 +455,8 @@ def _paths() -> dict:
                 },
             },
             "post": {
-                "tags": ["Receitas"],
-                "summary": "Criar receita",
+                "tags": ["Recipes"],
+                "summary": "Create recipe",
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -466,19 +466,19 @@ def _paths() -> dict:
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "responses": {
                     "201": {
-                        "description": "Criada",
+                        "description": "Created",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RecipePublic"}}},
                     },
                     "404": {
-                        "description": "Autor não encontrado",
+                        "description": "Author not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "409": {
-                        "description": "Conflito de integridade",
+                        "description": "Integrity conflict",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -491,15 +491,15 @@ def _paths() -> dict:
                 {"$ref": "#/components/parameters/PerPageQuery"},
             ],
             "get": {
-                "tags": ["Receitas"],
-                "summary": "Descobrir receitas públicas (paginado)",
+                "tags": ["Recipes"],
+                "summary": "Discover public recipes (paginated)",
                 "responses": {
                     "200": {
-                        "description": "Página",
+                        "description": "Page",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaginatedRecipes"}}},
                     },
                     "422": {
-                        "description": "Query inválida",
+                        "description": "Invalid query",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -512,19 +512,19 @@ def _paths() -> dict:
                 {"$ref": "#/components/parameters/PerPageQuery"},
             ],
             "get": {
-                "tags": ["Receitas"],
-                "summary": "Receitas do autor (paginado)",
+                "tags": ["Recipes"],
+                "summary": "Author's recipes (paginated)",
                 "responses": {
                     "200": {
-                        "description": "Página",
+                        "description": "Page",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaginatedRecipes"}}},
                     },
                     "404": {
-                        "description": "Usuário não encontrado",
+                        "description": "User not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Query inválida",
+                        "description": "Invalid query",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -532,8 +532,8 @@ def _paths() -> dict:
         },
         "/recipes/save": {
             "post": {
-                "tags": ["Receitas"],
-                "summary": "Salvar cópia de receita",
+                "tags": ["Recipes"],
+                "summary": "Save a copy of a recipe",
                 "requestBody": {
                     "required": True,
                     "content": {
@@ -543,19 +543,19 @@ def _paths() -> dict:
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "responses": {
                     "201": {
-                        "description": "Cópia criada",
+                        "description": "Copy created",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RecipePublic"}}},
                     },
                     "404": {
-                        "description": "Receita ou usuário não encontrado",
+                        "description": "Recipe or user not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "409": {
-                        "description": "Cópia duplicada (o usuário já salvou esta receita) ou integridade",
+                        "description": "Duplicate copy (the user already saved this recipe) or integrity",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
@@ -564,22 +564,22 @@ def _paths() -> dict:
         "/recipes/{recipe_id}": {
             "parameters": [{"name": "recipe_id", "in": "path", "required": True, "schema": {"type": "string"}}],
             "get": {
-                "tags": ["Receitas"],
-                "summary": "Obter receita",
+                "tags": ["Recipes"],
+                "summary": "Get recipe",
                 "responses": {
                     "200": {
                         "description": "OK",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RecipePublic"}}},
                     },
                     "404": {
-                        "description": "Não encontrada",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                 },
             },
             "put": {
-                "tags": ["Receitas"],
-                "summary": "Atualizar receita",
+                "tags": ["Recipes"],
+                "summary": "Update recipe",
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "requestBody": {
                     "required": True,
@@ -593,35 +593,35 @@ def _paths() -> dict:
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/RecipePublic"}}},
                     },
                     "401": {
-                        "description": "O usuário não é o autor da receita",
+                        "description": "The user is not the recipe author",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "404": {
-                        "description": "Não encontrada",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "409": {
-                        "description": "Integridade",
+                        "description": "Integrity",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "422": {
-                        "description": "Validação",
+                        "description": "Validation",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
                     },
                 },
             },
             "delete": {
-                "tags": ["Receitas"],
-                "summary": "Excluir receita",
+                "tags": ["Recipes"],
+                "summary": "Delete recipe",
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "responses": {
-                    "204": {"description": "Sem corpo"},
+                    "204": {"description": "No body"},
                     "401": {
-                        "description": "O usuário não é o autor da receita",
+                        "description": "The user is not the recipe author",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                     "404": {
-                        "description": "Não encontrada",
+                        "description": "Not found",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HttpError"}}},
                     },
                 },
@@ -638,7 +638,7 @@ def _error(description: str) -> dict:
     }
 
 
-def _validation_error(description: str = "Validação") -> dict:
+def _validation_error(description: str = "Validation") -> dict:
     return {
         "description": description,
         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
@@ -656,11 +656,11 @@ def _draft_paths() -> dict:
     return {
         "/drafts/": {
             "get": {
-                "tags": ["Rascunhos"],
-                "summary": "Listar todos os rascunhos",
+                "tags": ["Drafts"],
+                "summary": "List all drafts",
                 "responses": {
                     "200": {
-                        "description": "Lista",
+                        "description": "List",
                         "content": {
                             "application/json": {
                                 "schema": {"type": "array", "items": {"$ref": "#/components/schemas/DraftPublic"}},
@@ -670,13 +670,13 @@ def _draft_paths() -> dict:
                 },
             },
             "post": {
-                "tags": ["Rascunhos"],
-                "summary": "Importar receita por foto ou PDF",
+                "tags": ["Drafts"],
+                "summary": "Import a recipe from a photo or PDF",
                 "description": (
-                    "Envia o arquivo ao OCR.space e cria um rascunho com o texto extraído. "
-                    "Se o texto tiver os cabeçalhos \"Ingredientes\" e \"Modo de preparo\", "
-                    "título, ingredientes e instruções são separados; caso contrário, o "
-                    "texto inteiro vai para instructions."
+                    "Sends the file to OCR.space and creates a draft with the extracted text. "
+                    "If the text has the headings \"Ingredients\" and \"Instructions\" (or \"Directions\"), "
+                    "title, ingredients and instructions are split; otherwise the "
+                    "whole text goes to instructions."
                 ),
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "requestBody": {
@@ -686,14 +686,14 @@ def _draft_paths() -> dict:
                     },
                 },
                 "responses": {
-                    "201": _draft_body("Rascunho criado"),
-                    "404": _error("Usuário não encontrado"),
-                    "409": _error("Conflito de integridade"),
-                    "413": _error("Corpo da requisição acima do limite (MAX_CONTENT_LENGTH)"),
+                    "201": _draft_body("Draft created"),
+                    "404": _error("User not found"),
+                    "409": _error("Integrity conflict"),
+                    "413": _error("Request body above the limit (MAX_CONTENT_LENGTH)"),
                     "422": {
                         "description": (
-                            "Payload inválido (tipo ou formato do data URI) ou arquivo "
-                            "sem texto legível (code UNREADABLE_FILE)"
+                            "Invalid payload (data URI type or format) or file "
+                            "without readable text (code UNREADABLE_FILE)"
                         ),
                         "content": {
                             "application/json": {
@@ -706,7 +706,7 @@ def _draft_paths() -> dict:
                             }
                         },
                     },
-                    "502": _error("Falha ou indisponibilidade do OCR.space"),
+                    "502": _error("OCR.space failure or unavailability"),
                 },
             },
         },
@@ -717,31 +717,31 @@ def _draft_paths() -> dict:
                 {"$ref": "#/components/parameters/PerPageQuery"},
             ],
             "get": {
-                "tags": ["Rascunhos"],
-                "summary": "Rascunhos do autor (paginado)",
+                "tags": ["Drafts"],
+                "summary": "Author's drafts (paginated)",
                 "responses": {
                     "200": {
-                        "description": "Página",
+                        "description": "Page",
                         "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaginatedDrafts"}}},
                     },
-                    "404": _error("Usuário não encontrado"),
-                    "422": _validation_error("Query inválida"),
+                    "404": _error("User not found"),
+                    "422": _validation_error("Invalid query"),
                 },
             },
         },
         "/drafts/{draft_id}": {
             "parameters": [{"name": "draft_id", "in": "path", "required": True, "schema": {"type": "string"}}],
             "get": {
-                "tags": ["Rascunhos"],
-                "summary": "Obter rascunho",
+                "tags": ["Drafts"],
+                "summary": "Get draft",
                 "responses": {
                     "200": _draft_body("OK"),
-                    "404": _error("Não encontrado"),
+                    "404": _error("Not found"),
                 },
             },
             "put": {
-                "tags": ["Rascunhos"],
-                "summary": "Atualizar rascunho",
+                "tags": ["Drafts"],
+                "summary": "Update draft",
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "requestBody": {
                     "required": True,
@@ -751,25 +751,25 @@ def _draft_paths() -> dict:
                 },
                 "responses": {
                     "200": _draft_body("OK"),
-                    "401": _error("O usuário não é o autor do rascunho"),
-                    "404": _error("Não encontrado"),
-                    "409": _error("Integridade"),
+                    "401": _error("The user is not the draft author"),
+                    "404": _error("Not found"),
+                    "409": _error("Integrity"),
                     "422": _validation_error(),
                 },
             },
             "delete": {
-                "tags": ["Rascunhos"],
-                "summary": "Excluir rascunho",
+                "tags": ["Drafts"],
+                "summary": "Delete draft",
                 "description": (
-                    "Também usado pelo front logo depois de POST /recipes/ quando o "
-                    "rascunho vira receita."
+                    "Also used by the front end right after POST /recipes/ when the "
+                    "draft becomes a recipe."
                 ),
                 "parameters": [{"$ref": "#/components/parameters/UserIdHeader"}],
                 "responses": {
-                    "204": {"description": "Sem corpo"},
-                    "401": _error("O usuário não é o autor do rascunho"),
-                    "404": _error("Não encontrado"),
-                    "409": _error("Integridade"),
+                    "204": {"description": "No body"},
+                    "401": _error("The user is not the draft author"),
+                    "404": _error("Not found"),
+                    "409": _error("Integrity"),
                 },
             },
         },

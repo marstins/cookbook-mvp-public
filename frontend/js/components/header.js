@@ -8,10 +8,10 @@
   var qsa = App.dom.qsa;
 
   var NAV_ITEMS = [
-    { label: "Livro de Receitas", path: "/" },
-    { label: "Rascunhos", path: "/drafts" },
-    { label: "Criar Receita", path: "/create-recipe" },
-    { label: "Descobrir", path: "/discover" },
+    { label: "My Cookbook", path: "/" },
+    { label: "Drafts", path: "/drafts" },
+    { label: "Create Recipe", path: "/create-recipe" },
+    { label: "Discover", path: "/discover" },
   ];
 
   App.components.renderHeader = function renderHeader(container, options) {
@@ -30,7 +30,7 @@
       );
     }
 
-    var logoutBtn = h("button", { className: "btn-logout" }, "Sair");
+    var logoutBtn = h("button", { className: "btn-logout" }, "Sign out");
     logoutBtn.addEventListener("click", function () {
       store.set("user", null);
     });

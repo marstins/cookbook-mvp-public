@@ -40,7 +40,7 @@ class RecipeService:
             user = self._user_repository.get_by_id(recipe.user_id)
             if user is None:
                 raise NotFoundError(
-                    "Usuário não encontrada",
+                    "User not found",
                     code="RECIPE_AUTHOR_NOT_FOUND",
             )
             recipe_to_create = RecipeCreate(
@@ -63,20 +63,20 @@ class RecipeService:
             recipe = self._recipe_repository.get_by_id(created_recipe.id)
             if recipe is None:
                 raise NotFoundError(
-                    "Receita não encontrada.",
+                    "Recipe not found.",
                     code="RECIPE_NOT_FOUND",
             )
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
             raise ConflictError(
-                "Não foi possível criar a receita.",
+                "Could not create the recipe.",
                 code="RECIPE_CREATE_INTEGRITY_ERROR",
             ) from None
         except SQLAlchemyError:
             db.session.rollback()
             raise PersistenceError(
-                "Falha ao persistir a receita.",
+                "Failed to persist the recipe.",
                 code="RECIPE_CREATE_PERSISTENCE_ERROR",
             ) from None
 
@@ -109,7 +109,7 @@ class RecipeService:
         recipe = self._recipe_repository.get_by_id(recipe_id)
         if recipe is None:
             raise NotFoundError(
-                "Receita não encontrada.",
+                "Recipe not found.",
                 code="RECIPE_NOT_FOUND",
             )
         return self._recipe_public_mapper.map_to_public(recipe)
@@ -118,12 +118,12 @@ class RecipeService:
         recipe = self._recipe_repository.get_by_id(recipe_id)
         if recipe is None:
             raise NotFoundError(
-                "Receita não encontrada.",
+                "Recipe not found.",
                 code="RECIPE_NOT_FOUND",
             )
         if recipe.author_id != user_id:
             raise UnauthorizedError(
-                "Você não é o criador dessa receita.",
+                "You are not the creator of this recipe.",
                 code="RECIPE_NOT_OWNED"
             )
         try:
@@ -147,20 +147,20 @@ class RecipeService:
             if updated_recipe is None:
                 db.session.rollback()
                 raise NotFoundError(
-                    "Receita não encontrada.",
+                    "Recipe not found.",
                     code="RECIPE_NOT_FOUND_AFTER_UPDATE",
                 )
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
             raise ConflictError(
-                "Não foi possível atualizar a receita.",
+                "Could not update the recipe.",
                 code="RECIPE_UPDATE_INTEGRITY_ERROR",
             ) from None
         except SQLAlchemyError:
             db.session.rollback()
             raise PersistenceError(
-                "Falha ao persistir a receita.",
+                "Failed to persist the recipe.",
                 code="RECIPE_UPDATE_PERSISTENCE_ERROR",
             ) from None
 
@@ -170,12 +170,12 @@ class RecipeService:
         recipe = self._recipe_repository.get_by_id(recipe_id)
         if recipe is None:
             raise NotFoundError(
-                "Receita não encontrada.",
+                "Recipe not found.",
                 code="RECIPE_NOT_FOUND",
             )
         if recipe.author_id != user_id:
             raise UnauthorizedError(
-                "Você não é o criador dessa receita.",
+                "You are not the creator of this recipe.",
                 code="RECIPE_NOT_OWNED"
             )
         try:
@@ -186,13 +186,13 @@ class RecipeService:
         except IntegrityError:
             db.session.rollback()
             raise ConflictError(
-                "Não foi possível excluir a receita devido a restrições de integridade no banco.",
+                "Could not delete the recipe due to database integrity constraints.",
                 code="RECIPE_DELETE_INTEGRITY_ERROR",
             ) from None
         except SQLAlchemyError:
             db.session.rollback()
             raise PersistenceError(
-                "Falha ao persistir a exclusão da receita.",
+                "Failed to persist the recipe deletion.",
                 code="RECIPE_DELETE_PERSISTENCE_ERROR",
             ) from None
 
@@ -205,7 +205,7 @@ class RecipeService:
         user = self._user_repository.get_by_id(author_id)
         if user is None:
             raise NotFoundError(
-                "Usuário não encontrado",
+                "User not found",
                 code="USER_NOT_FOUND",
             )
         total_items = self._recipe_repository.count_by_author_id(author_id)
@@ -226,13 +226,13 @@ class RecipeService:
             recipe = self._recipe_repository.get_by_id(data.recipe_id)
             if recipe is None:
                 raise NotFoundError(
-                    "Receita original não encontrada",
+                    "Original recipe not found",
                     code="ORIGINAL_RECIPE_NOT_FOUND",
                 )
             user = self._user_repository.get_by_id(data.user_id)
             if user is None:
                 raise NotFoundError(
-                    "Usuário não encontrado",
+                    "User not found",
                     code="USER_NOT_FOUND",
                 )
             if self._recipe_repository.author_has_fork_of_original(
@@ -240,7 +240,7 @@ class RecipeService:
                 data.recipe_id,
             ):
                 raise ConflictError(
-                    "Você já salvou essa receita.",
+                    "You have already saved this recipe.",
                     code="RECIPE_SAVE_DUPLICATE_FORK",
                 )
             recipe_to_save = RecipeCreate(
@@ -266,20 +266,20 @@ class RecipeService:
             if saved_recipe is None:
                 db.session.rollback()
                 raise NotFoundError(
-                    "Receita não encontrada.",
+                    "Recipe not found.",
                     code="RECIPE_NOT_FOUND_AFTER_SAVE",
                 )
             db.session.commit()
         except IntegrityError:
             db.session.rollback()
             raise ConflictError(
-                "Não foi possível salvar a receita.",
+                "Could not save the recipe.",
                 code="RECIPE_SAVE_INTEGRITY_ERROR",
             ) from None
         except SQLAlchemyError:
             db.session.rollback()
             raise PersistenceError(
-                "Falha ao persistir a receita.",
+                "Failed to persist the recipe.",
                 code="RECIPE_SAVE_PERSISTENCE_ERROR",
             ) from None
 

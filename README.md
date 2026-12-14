@@ -148,7 +148,7 @@ O front mostra o `message`. A tradução fica em `src/app/interfaces/http/valida
 
 1. O front lê o arquivo (PNG, JPG ou PDF, até 1 MiB) como data URI e envia em `POST /drafts/` no campo `source_data`.
 2. A API envia o arquivo ao OCR.space e recebe o texto extraído.
-3. Se o texto tiver os cabeçalhos **Ingredientes** e **Modo de preparo**, a API separa título, ingredientes (uma linha por item) e instruções. Sem esses cabeçalhos, nada é adivinhado: o texto inteiro vai para `instructions`.
+3. Se o texto tiver os cabeçalhos **Ingredients** e **Instructions** (ou **Directions**), a API separa título, ingredientes (uma linha por item) e instruções. Sem esses cabeçalhos, nada é adivinhado: o texto inteiro vai para `instructions`.
 4. O resultado é salvo na tabela `drafts` e devolvido com `is_draft: true`.
 5. O usuário corrige o formulário no front e pode salvar o rascunho (`PUT /drafts/<id>`) ou criar a receita (`POST /recipes/` seguido de `DELETE /drafts/<id>`).
 
@@ -177,7 +177,7 @@ Este projeto usa a [OCR.space Free OCR API](https://ocr.space/ocrapi) para extra
 | Parâmetro | Uso neste projeto |
 | --- | --- |
 | `base64Image` | Imagem ou PDF da receita, como data URI |
-| `language` | `por` |
+| `language` | `eng` |
 | `OCREngine` | `3`, por lidar melhor com escrita à mão |
 | `isTable` | `true`, para o texto voltar linha a linha |
 

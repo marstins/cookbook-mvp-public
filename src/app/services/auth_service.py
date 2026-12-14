@@ -19,7 +19,7 @@ class AuthService:
         user = self._user_repository.get_by_email(str(data.email))
         if user is None:
             raise UnauthorizedError(
-                "Credenciais inválidas",
+                "Invalid credentials",
                 code="INVALID_CREDENTIALS",
             )
 
@@ -27,7 +27,7 @@ class AuthService:
             data.password, user.password_hash
         ):
             raise UnauthorizedError(
-                "Credenciais inválidas",
+                "Invalid credentials",
                 code="INVALID_CREDENTIALS",
             )
 

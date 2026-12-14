@@ -6,8 +6,8 @@
 
   var h = App.dom.createElement;
 
-  var NETWORK_ERROR = "Não foi possível conectar ao servidor. Tente novamente.";
-  var GENERIC_ERROR = "Ocorreu um erro inesperado. Tente novamente.";
+  var NETWORK_ERROR = "Could not connect to the server. Please try again.";
+  var GENERIC_ERROR = "An unexpected error occurred. Please try again.";
 
   function extractErrorMessage(err) {
     if (!err.status) return NETWORK_ERROR;
@@ -32,7 +32,7 @@
     var emailInput = h("input", {
       type: "email",
       className: "login-input",
-      placeholder: "E-mail",
+      placeholder: "Email",
       required: "true",
       minlength: "5",
       maxlength: "30",
@@ -41,7 +41,7 @@
     var passwordInput = h("input", {
       type: "password",
       className: "login-input",
-      placeholder: "Senha (mín. 8 caracteres)",
+      placeholder: "Password (min. 8 characters)",
       required: "true",
       minlength: "8",
       maxlength: "30",
@@ -50,13 +50,13 @@
     var submitBtn = h(
       "button",
       { type: "submit", className: "btn btn-primary login-btn-half" },
-      "Entrar"
+      "Sign in"
     );
 
     var registerBtn = h(
       "button",
       { type: "button", className: "btn btn-ghost login-btn-half" },
-      "Cadastre-se"
+      "Sign up"
     );
 
     registerBtn.addEventListener("click", function () {
@@ -67,7 +67,7 @@
 
     var form = h("form", { className: "login-form", novalidate: "true" }, [
       h("h1", { className: "login-title" }, "Cookbook"),
-      h("p", { className: "login-subtitle" }, "Faça login para continuar"),
+      h("p", { className: "login-subtitle" }, "Sign in to continue"),
       errorMsg,
       emailInput,
       passwordInput,
@@ -76,7 +76,7 @@
 
     function setLoading(loading) {
       submitBtn.disabled = loading;
-      submitBtn.textContent = loading ? "Entrando..." : "Entrar";
+      submitBtn.textContent = loading ? "Signing in..." : "Sign in";
       registerBtn.disabled = loading;
       emailInput.disabled = loading;
       passwordInput.disabled = loading;
@@ -90,7 +90,7 @@
       var password = passwordInput.value;
 
       if (!email || !password) {
-        errorMsg.textContent = "Preencha todos os campos.";
+        errorMsg.textContent = "Fill in all fields.";
         return;
       }
 

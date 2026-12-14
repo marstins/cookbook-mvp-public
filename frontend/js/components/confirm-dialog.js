@@ -15,11 +15,11 @@
     return new Promise(function (resolve) {
       var previousFocus = document.activeElement;
 
-      var cancelBtn = h("button", { type: "button", className: "btn btn-secondary" }, "Cancelar");
+      var cancelBtn = h("button", { type: "button", className: "btn btn-secondary" }, "Cancel");
       var confirmBtn = h(
         "button",
         { type: "button", className: "btn btn-danger" },
-        options.confirmLabel || "Confirmar"
+        options.confirmLabel || "Confirm"
       );
 
       var dialog = h("div", {

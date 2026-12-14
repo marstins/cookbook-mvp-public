@@ -66,7 +66,7 @@ def create_recipe():
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao validar dados internos da receita.",
+                    "message": "Failed to validate internal recipe data.",
                     "code": "RECIPE_SERVICE_VALIDATION_ERROR",
                 }
             ),
@@ -171,7 +171,7 @@ def save_recipe():
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao validar dados internos da receita.",
+                    "message": "Failed to validate internal recipe data.",
                     "code": "RECIPE_SERVICE_VALIDATION_ERROR",
                 }
             ),
@@ -263,7 +263,7 @@ def update_recipe(recipe_id: str):
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao validar dados internos da receita.",
+                    "message": "Failed to validate internal recipe data.",
                     "code": "RECIPE_SERVICE_VALIDATION_ERROR",
                 }
             ),

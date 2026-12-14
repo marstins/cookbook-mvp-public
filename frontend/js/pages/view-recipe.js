@@ -18,7 +18,7 @@
   }
 
   function formatRecipeText(recipe) {
-    var lines = [recipe.title || "", "", "Ingredientes"];
+    var lines = [recipe.title || "", "", "Ingredients"];
     var ingredients = recipe.ingredients || [];
 
     for (var i = 0; i < ingredients.length; i++) {
@@ -27,7 +27,7 @@
       lines.push("- " + description);
     }
 
-    lines.push("", "Modo de preparo", recipe.instructions || "");
+    lines.push("", "Preparation", recipe.instructions || "");
     return lines.join("\n");
   }
 
@@ -83,7 +83,7 @@
     var backBtn = h(
       "button",
       { type: "button", className: "btn btn-secondary" },
-      "Voltar"
+      "Back"
     );
 
     backBtn.addEventListener("click", function () {
@@ -96,19 +96,19 @@
       var deleteBtn = h(
         "button",
         { type: "button", className: "btn btn-danger" },
-        "Deletar"
+        "Delete"
       );
 
       deleteBtn.addEventListener("click", function () {
         App.confirmDialog({
-          title: "Deletar receita?",
-          message: "A receita \"" + recipe.title + "\" será deletada. Essa ação não pode ser desfeita.",
-          confirmLabel: "Deletar",
+          title: "Delete recipe?",
+          message: "The recipe \"" + recipe.title + "\" will be deleted. This action cannot be undone.",
+          confirmLabel: "Delete",
         }).then(function (confirmed) {
           if (!confirmed) return;
 
           deleteBtn.disabled = true;
-          deleteBtn.textContent = "Deletando...";
+          deleteBtn.textContent = "Deleting...";
 
           App.http
             .delete("/recipes/" + recipe.id)
@@ -117,10 +117,10 @@
             })
             .catch(function (err) {
               deleteBtn.disabled = false;
-              deleteBtn.textContent = "Deletar";
+              deleteBtn.textContent = "Delete";
 
               var data = err.data;
-              var msg = (data && data.message) ? data.message : "Erro ao deletar receita.";
+              var msg = (data && data.message) ? data.message : "Error deleting recipe.";
               alert(msg);
             });
         });
@@ -129,7 +129,7 @@
       var editBtn = h(
         "button",
         { type: "button", className: "btn btn-primary" },
-        "Editar"
+        "Edit"
       );
 
       editBtn.addEventListener("click", function () {
@@ -142,12 +142,12 @@
       var saveBtn = h(
         "button",
         { type: "button", className: "btn btn-primary" },
-        "Salvar"
+        "Save"
       );
 
       saveBtn.addEventListener("click", function () {
         saveBtn.disabled = true;
-        saveBtn.textContent = "Salvando...";
+        saveBtn.textContent = "Saving...";
 
         App.http
           .post("/recipes/save", { recipe_id: recipe.id })
@@ -156,10 +156,10 @@
           })
           .catch(function (err) {
             saveBtn.disabled = false;
-            saveBtn.textContent = "Salvar";
+            saveBtn.textContent = "Save";
 
             var data = err.data;
-            var msg = (data && data.message) ? data.message : "Erro ao salvar receita.";
+            var msg = (data && data.message) ? data.message : "Error saving recipe.";
             alert(msg);
           });
       });
@@ -170,7 +170,7 @@
     var visibilityBadge = h(
       "span",
       { className: recipe.is_public ? "badge badge-public" : "badge badge-private" },
-      recipe.is_public ? "Pública" : "Privada"
+      recipe.is_public ? "Public" : "Private"
     );
 
     var copyBtn = h(
@@ -178,8 +178,8 @@
       {
         type: "button",
         className: "btn-icon-copy",
-        "aria-label": "Copiar receita",
-        title: "Copiar receita",
+        "aria-label": "Copy recipe",
+        title: "Copy recipe",
       },
       [icon(COPY_ICON)]
     );
@@ -192,20 +192,20 @@
         .then(function () {
           clearTimeout(copyTimer);
           copyBtn.classList.add("is-copied");
-          copyFeedback.textContent = "Copiado!";
+          copyFeedback.textContent = "Copied!";
           copyTimer = setTimeout(function () {
             copyBtn.classList.remove("is-copied");
             copyFeedback.textContent = "";
           }, 2000);
         })
         .catch(function () {
-          alert("Não foi possível copiar a receita.");
+          alert("Could not copy the recipe.");
         });
     });
 
     var metaChildren = [
-      h("span", { className: "detail-author" }, "Por " + recipe.author_name),
-      h("span", { className: "detail-date" }, new Date(recipe.created_at).toLocaleDateString("pt-BR")),
+      h("span", { className: "detail-author" }, "By " + recipe.author_name),
+      h("span", { className: "detail-date" }, new Date(recipe.created_at).toLocaleDateString("en-US")),
     ];
 
     var cardChildren = [
@@ -225,22 +225,22 @@
       var originalLink = h(
         "a",
         { href: "#/recipe/" + recipe.original_recipe_id, className: "original-recipe-link" },
-        "Receita original"
+        "Original recipe"
       );
 
       cardChildren.push(
         h("p", { className: "detail-original" }, [
           originalLink,
-          " por " + recipe.original_author_name,
+          " by " + recipe.original_author_name,
         ])
       );
     }
 
     cardChildren.push(
       h("hr", { className: "detail-divider" }),
-      h("h2", { className: "detail-section-title" }, "Ingredientes"),
+      h("h2", { className: "detail-section-title" }, "Ingredients"),
       ingredientsList,
-      h("h2", { className: "detail-section-title" }, "Modo de Preparo"),
+      h("h2", { className: "detail-section-title" }, "Preparation"),
       h("p", { className: "detail-instructions" }, recipe.instructions),
       h("hr", { className: "detail-divider" }),
       actions
@@ -257,13 +257,13 @@
     var recipeId = extractRecipeId(path);
 
     var page = h("div", { className: "page detail-page" });
-    var loading = h("p", { className: "page-empty" }, "Carregando receita...");
+    var loading = h("p", { className: "page-empty" }, "Loading recipe...");
 
     page.append(loading);
     container.append(page);
 
     if (!recipeId) {
-      loading.textContent = "Receita não encontrada.";
+      loading.textContent = "Recipe not found.";
       return;
     }
 
@@ -275,10 +275,10 @@
       })
       .catch(function (err) {
         if (err.status === 404) {
-          loading.textContent = "Receita não encontrada.";
+          loading.textContent = "Recipe not found.";
           return;
         }
-        loading.textContent = "Erro ao carregar receita.";
+        loading.textContent = "Error loading recipe.";
       });
   };
 })();

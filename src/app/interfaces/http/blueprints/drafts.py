@@ -67,7 +67,7 @@ def create_draft():
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao validar dados internos do rascunho.",
+                    "message": "Failed to validate internal draft data.",
                     "code": "DRAFT_SERVICE_VALIDATION_ERROR",
                 }
             ),
@@ -197,7 +197,7 @@ def update_draft(draft_id: str):
             jsonify(
                 {
                     "error": "internal_error",
-                    "message": "Falha ao validar dados internos do rascunho.",
+                    "message": "Failed to validate internal draft data.",
                     "code": "DRAFT_SERVICE_VALIDATION_ERROR",
                 }
             ),

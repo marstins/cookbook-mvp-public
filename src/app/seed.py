@@ -1,4 +1,4 @@
-"""Cookbook API: dados iniciais para a aplicação não abrir vazia."""
+"""Cookbook API: initial data so the application does not start empty."""
 
 import click
 from flask import current_app
@@ -12,47 +12,47 @@ SEED_PASSWORD = "cookbook123"
 
 USERS = [
     {
-        "name": "Vó Maria",
+        "name": "Grandma Maria",
         "email": "maria@cookbook.dev",
         "recipes": [
             {
-                "title": "Pão de Queijo da Vó",
-                "description": "Clássico mineiro de polvilho",
+                "title": "Grandma's Cheese Bread",
+                "description": "Brazilian cassava-starch classic",
                 "is_public": True,
                 "ingredients": [
-                    "500g de polvilho azedo",
-                    "1 copo de água",
-                    "1 copo de leite",
-                    "1/2 xícara de óleo",
-                    "2 ovos caipiras",
-                    "100g de queijo minas ralado",
-                    "Sal a gosto",
+                    "500g sour cassava starch",
+                    "1 cup water",
+                    "1 cup milk",
+                    "1/2 cup oil",
+                    "2 free-range eggs",
+                    "100g grated minas cheese",
+                    "Salt to taste",
                 ],
                 "instructions": (
-                    "Ferva a água, o leite e o óleo.\n"
-                    "Escalde o polvilho e misture bem.\n"
-                    "Deixe esfriar um pouco e junte os ovos e o queijo.\n"
-                    "Amasse tudo com as mãos até ficar homogêneo.\n"
-                    "Faça bolinhas e asse até dourar."
+                    "Boil the water, milk and oil.\n"
+                    "Scald the starch and mix well.\n"
+                    "Let it cool a bit and add the eggs and cheese.\n"
+                    "Knead everything by hand until smooth.\n"
+                    "Shape into small balls and bake until golden."
                 ),
             },
             {
-                "title": "Bolo de Fubá",
-                "description": "Bolo simples para o café",
+                "title": "Cornmeal Cake",
+                "description": "Simple cake for coffee time",
                 "is_public": True,
                 "ingredients": [
-                    "2 xícaras de fubá",
-                    "1 xícara de farinha de trigo",
-                    "2 xícaras de açúcar",
-                    "3 ovos",
-                    "1 xícara de leite",
-                    "1/2 xícara de óleo",
-                    "1 colher de fermento",
+                    "2 cups cornmeal",
+                    "1 cup wheat flour",
+                    "2 cups sugar",
+                    "3 eggs",
+                    "1 cup milk",
+                    "1/2 cup oil",
+                    "1 tablespoon baking powder",
                 ],
                 "instructions": (
-                    "Bata no liquidificador os ovos, o leite, o óleo e o açúcar.\n"
-                    "Misture o fubá e a farinha e depois o fermento.\n"
-                    "Asse em forma untada a 180 graus por cerca de 40 minutos."
+                    "Blend the eggs, milk, oil and sugar in a blender.\n"
+                    "Mix in the cornmeal and flour, then the baking powder.\n"
+                    "Bake in a greased pan at 180 degrees for about 40 minutes."
                 ),
             },
         ],
@@ -62,37 +62,37 @@ USERS = [
         "email": "joao@cookbook.dev",
         "recipes": [
             {
-                "title": "Arroz de Forno",
-                "description": "Aproveita as sobras do almoço",
+                "title": "Baked Rice",
+                "description": "Uses up leftover lunch rice",
                 "is_public": True,
                 "ingredients": [
-                    "3 xícaras de arroz cozido",
-                    "200g de presunto picado",
-                    "200g de mussarela",
-                    "1 caixa de creme de leite",
-                    "1 lata de milho",
+                    "3 cups cooked rice",
+                    "200g chopped ham",
+                    "200g mozzarella",
+                    "1 carton cream",
+                    "1 can corn",
                 ],
                 "instructions": (
-                    "Misture o arroz com o creme de leite, o presunto e o milho.\n"
-                    "Coloque em um refratário e cubra com a mussarela.\n"
-                    "Leve ao forno até o queijo derreter."
+                    "Mix the rice with the cream, ham and corn.\n"
+                    "Put it in a baking dish and cover with the mozzarella.\n"
+                    "Bake until the cheese melts."
                 ),
             },
             {
-                "title": "Molho da Casa",
-                "description": "Molho de tomate caseiro",
+                "title": "House Sauce",
+                "description": "Homemade tomato sauce",
                 "is_public": False,
                 "ingredients": [
-                    "6 tomates maduros",
-                    "1 cebola picada",
-                    "2 dentes de alho",
-                    "Azeite a gosto",
-                    "Manjericão fresco",
+                    "6 ripe tomatoes",
+                    "1 chopped onion",
+                    "2 garlic cloves",
+                    "Olive oil to taste",
+                    "Fresh basil",
                 ],
                 "instructions": (
-                    "Refogue a cebola e o alho no azeite.\n"
-                    "Junte os tomates picados e cozinhe em fogo baixo por 30 minutos.\n"
-                    "Finalize com manjericão."
+                    "Sauté the onion and garlic in olive oil.\n"
+                    "Add the chopped tomatoes and simmer for 30 minutes.\n"
+                    "Finish with basil."
                 ),
             },
         ],
@@ -102,14 +102,14 @@ USERS = [
 
 @click.command("seed")
 def seed_command() -> None:
-    """Cria usuários e receitas de exemplo. Pode rodar mais de uma vez."""
+    """Creates sample users and recipes. Safe to run more than once."""
     user_service = current_app.extensions["user_service"]
     recipe_service = current_app.extensions["recipe_service"]
     user_repository = UserRepository()
 
     for user_data in USERS:
         if user_repository.get_by_email(user_data["email"]):
-            click.echo(f"Já existe: {user_data['email']}")
+            click.echo(f"Already exists: {user_data['email']}")
             continue
 
         user = user_service.create(
@@ -133,6 +133,6 @@ def seed_command() -> None:
                     user_id=user.id,
                 )
             )
-        click.echo(f"Criado: {user_data['email']} com {len(user_data['recipes'])} receitas")
+        click.echo(f"Created: {user_data['email']} with {len(user_data['recipes'])} recipes")
 
-    click.echo(f"Senha dos usuários de exemplo: {SEED_PASSWORD}")
+    click.echo(f"Password for the sample users: {SEED_PASSWORD}")

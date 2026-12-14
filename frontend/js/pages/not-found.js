@@ -12,12 +12,12 @@
       h(
         "p",
         { className: "not-found-message" },
-        "A página que você procura não foi encontrada."
+        "The page you are looking for was not found."
       ),
       h(
         "a",
         { href: "#/", className: "btn btn-primary" },
-        "Voltar para Home"
+        "Back to Home"
       ),
     ]);
 
