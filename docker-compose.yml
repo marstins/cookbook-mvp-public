@@ -10,7 +10,7 @@ services:
       - api-data:/app/instance
 
   front:
-    build: ../cookbook-front
+    build: ./frontend
     ports:
       - "8080:80"
     depends_on:
