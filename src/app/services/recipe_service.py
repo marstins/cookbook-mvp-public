@@ -82,6 +82,19 @@ class RecipeService:
 
         return self._recipe_public_mapper.map_to_public(recipe)
 
+    def get_for_you(
+        self,
+        user_id: str | None,
+        page: int,
+        per_page: int,
+    ) -> PaginatedRecipesDTO:
+        # TODO: implement the "For You" recommendations.
+        # Stub: returns an empty page so the front end renders its empty state.
+        return PaginatedRecipesDTO(
+            items=[],
+            pagination=build_pagination_meta(page, per_page, 0),
+        )
+
     def get_all_public(
         self,
         user_id: str | None,

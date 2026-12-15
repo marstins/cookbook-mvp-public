@@ -57,6 +57,7 @@
       .addRoute("/edit-recipe", App.pages.renderEditRecipe)
       .addRoute("/edit-draft", App.pages.renderEditRecipe)
       .addRoute("/discover", App.pages.renderDiscover)
+      .addRoute("/for-you", App.pages.renderForYou)
       .setFallback(App.pages.renderNotFound)
       .start();
 

@@ -12,6 +12,7 @@
     { label: "Drafts", path: "/drafts" },
     { label: "Create Recipe", path: "/create-recipe" },
     { label: "Discover", path: "/discover" },
+    { label: "For You", path: "/for-you" },
   ];
 
   App.components.renderHeader = function renderHeader(container, options) {

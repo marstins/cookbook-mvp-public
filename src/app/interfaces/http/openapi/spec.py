@@ -505,6 +505,27 @@ def _paths() -> dict:
                 },
             },
         },
+        "/recipes/for-you": {
+            "parameters": [
+                {"$ref": "#/components/parameters/UserIdHeaderOptional"},
+                {"$ref": "#/components/parameters/PageQuery"},
+                {"$ref": "#/components/parameters/PerPageQuery"},
+            ],
+            "get": {
+                "tags": ["Recipes"],
+                "summary": "Recipes picked for the user (paginated)",
+                "responses": {
+                    "200": {
+                        "description": "Page",
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/PaginatedRecipes"}}},
+                    },
+                    "422": {
+                        "description": "Invalid query",
+                        "content": {"application/json": {"schema": {"$ref": "#/components/schemas/ValidationErrorBody"}}},
+                    },
+                },
+            },
+        },
         "/recipes/author/{author_id}": {
             "parameters": [
                 {"name": "author_id", "in": "path", "required": True, "schema": {"type": "string"}},

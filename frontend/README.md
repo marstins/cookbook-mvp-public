@@ -65,6 +65,7 @@ Crie um cadastro na tela de login ou entre com um dos usuários de exemplo criad
 | Rascunhos | `#/drafts` | Rascunhos importados por foto. Clicar no card abre a edição; a lixeira exclui. |
 | Criar Receita | `#/create-recipe` | Importação por foto ou formulário manual. |
 | Descobrir | `#/discover` | Receitas públicas de outros usuários, que podem ser salvas no próprio livro. |
+| For You | `#/for-you` | Mesma tela do Descobrir, mas com os dados de `GET /recipes/for-you`. |
 | Receita | `#/recipe/<id>` | Detalhe da receita, com botão para copiar o texto para a área de transferência. |
 | Editar receita | `#/edit-recipe/<id>` | Edição e exclusão de uma receita do próprio usuário. |
 | Editar rascunho | `#/edit-draft/<id>` | Salvar o rascunho, transformá-lo em receita ou descartá-lo. |

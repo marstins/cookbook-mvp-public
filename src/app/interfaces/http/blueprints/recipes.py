@@ -103,6 +103,21 @@ def discover_recipes():
     return jsonify(result.model_dump(mode="json")), 200
 
 
+@recipes_bp.get('/for-you')
+def for_you_recipes():
+    user_id = request.headers.get('user-id')
+    try:
+        validated = PaginationSchema.model_validate(dict(request.args))
+    except ValidationError as e:
+        return validation_error_response(e)
+
+    result = get_recipe_service().get_for_you(
+        user_id,
+        **validated.model_dump(),
+    )
+    return jsonify(result.model_dump(mode="json")), 200
+
+
 @recipes_bp.get('/author/<string:author_id>')
 def get_author_recipes(author_id: str):
     try:
