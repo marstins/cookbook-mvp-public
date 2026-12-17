@@ -47,6 +47,8 @@ class RecipeService:
                 title=recipe.title,
                 description=recipe.description,
                 instructions=recipe.instructions,
+                category=recipe.category,
+                origin=recipe.origin,
                 is_public=recipe.is_public,
                 author_id=recipe.user_id,
             )
@@ -144,6 +146,8 @@ class RecipeService:
                 title=data.title,
                 description=data.description,
                 instructions=data.instructions,
+                category=data.category,
+                origin=data.origin,
                 is_public=data.is_public,
             )
             self._ingredient_repository.delete_by_recipe_id(recipe_id)
@@ -260,6 +264,8 @@ class RecipeService:
                 title=recipe.title,
                 description=recipe.description,
                 instructions=recipe.instructions,
+                category=recipe.category,
+                origin=recipe.origin,
                 is_public=recipe.is_public,
                 author_id=data.user_id,
                 original_author_id=recipe.author_id,

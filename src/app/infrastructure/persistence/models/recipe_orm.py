@@ -10,6 +10,8 @@ class RecipeORM(db.Model):
     title = db.Column(db.String(255), nullable=False)
     description = db.Column(db.String(255), nullable=False)
     instructions = db.Column(db.Text, nullable=False)
+    category = db.Column(db.Text, nullable=True)
+    origin = db.Column(db.Text, nullable=True)
     is_public = db.Column(db.Boolean, nullable=False, default=False)
     author_id = db.Column(
         db.String(36),

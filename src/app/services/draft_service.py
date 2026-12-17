@@ -100,6 +100,8 @@ class DraftService:
                     [{"description": line} for line in filtered_ingredients]
                 ),
                 instructions=draft_instructions or draft_text,
+                category=draft_category,
+                origin=draft_origin,
                 author_id=draft.user_id,
             )
             created_draft = self._draft_repository.create(draft_to_create)
@@ -152,6 +154,8 @@ class DraftService:
                 description=data.description,
                 ingredients=json.dumps([ingredient.model_dump() for ingredient in data.ingredients]),
                 instructions=data.instructions,
+                category=data.category,
+                origin=data.origin,
             )
             updated_draft = self._draft_repository.update(draft_id, draft_to_update)
             if updated_draft is None:

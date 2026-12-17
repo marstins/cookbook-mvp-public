@@ -17,6 +17,9 @@ class DraftCreate(DraftBase):
     title: str | None = None
     description: str | None = None
     instructions: str | None = None
+    category: str | None = None
+    origin: str | None = None
+
 
 
 class DraftUpdate(DraftBase):
@@ -24,6 +27,8 @@ class DraftUpdate(DraftBase):
     ingredients: str
     title: str | None = None
     instructions: str | None = None
+    category: str | None = None
+    origin: str | None = None
 
 
 class DraftPublic(DraftBase):
@@ -33,6 +38,8 @@ class DraftPublic(DraftBase):
     ingredients: list[DraftIngredient]
     description: str | None = None
     instructions: str | None = None
+    category: str | None = None
+    origin: str | None = None
     is_draft: bool
     created_at: datetime
 
@@ -44,4 +51,6 @@ class Draft(DraftBase):
     title: str | None = None
     description: str | None = None
     instructions: str | None = None
+    category: str | None = None
+    origin: str | None = None
     created_at: datetime

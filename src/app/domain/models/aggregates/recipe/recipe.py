@@ -9,6 +9,8 @@ class RecipeBase(BaseModel):
     title: str
     description: str
     instructions: str
+    category: str | None = None
+    origin: str | None = None
     is_public: bool
 
 

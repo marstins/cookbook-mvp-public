@@ -88,6 +88,8 @@ class RecipeRepository:
         recipe_orm.title = data.title
         recipe_orm.description = data.description
         recipe_orm.instructions = data.instructions
+        recipe_orm.category = data.category
+        recipe_orm.origin = data.origin
         recipe_orm.is_public = data.is_public
         db.session.flush()
         db.session.refresh(recipe_orm)

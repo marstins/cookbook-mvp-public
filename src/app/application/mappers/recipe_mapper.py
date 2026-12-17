@@ -8,6 +8,8 @@ class RecipePublicMapper:
             id=recipe.id,
             description=recipe.description,
             instructions=recipe.instructions,
+            category=recipe.category,
+            origin=recipe.origin,
             is_public=recipe.is_public,
             ingredients=recipe.ingredients,
             author_id=recipe.author_id,

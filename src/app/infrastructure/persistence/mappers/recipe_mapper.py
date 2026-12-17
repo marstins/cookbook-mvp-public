@@ -19,6 +19,8 @@ class RecipeMapper:
             "title": recipe_orm.title,
             "description": recipe_orm.description,
             "instructions": recipe_orm.instructions,
+            "category": recipe_orm.category,
+            "origin": recipe_orm.origin,
             "is_public": recipe_orm.is_public,
             "ingredients": [
                 {

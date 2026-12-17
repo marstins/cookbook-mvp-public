@@ -44,7 +44,6 @@ class DraftRepository:
         )
         return int(total or 0)
 
-    #Fazer
     def update(self, draft_id: str, data: DraftUpdate) -> Draft | None:
         draft_orm = db.session.scalar(
             select(DraftORM)
@@ -55,6 +54,8 @@ class DraftRepository:
         draft_orm.title = data.title
         draft_orm.description = data.description
         draft_orm.instructions = data.instructions
+        draft_orm.category = data.category
+        draft_orm.origin = data.origin
         draft_orm.ingredients = data.ingredients
         db.session.flush()
         db.session.refresh(draft_orm)

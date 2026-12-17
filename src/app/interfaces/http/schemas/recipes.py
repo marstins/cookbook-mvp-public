@@ -15,6 +15,8 @@ class CreateRecipeSchema(BaseModel):
     description: str = Field(min_length=1, max_length=50, title='Recipe description')
     ingredients: list[CreateIngredientSchema] = Field(min_length=1, title='Ingredient list')
     instructions: str = Field(min_length=1, max_length=1000, title='Recipe instructions')
+    category: str | None = Field(default=None, max_length=50, title='Recipe category')
+    origin: str | None = Field(default=None, max_length=20, title='Recipe origin')
     is_public: bool = Field(default=False, title='Recipe public status')
 
 
@@ -37,4 +39,6 @@ class UpdateRecipeSchema(BaseModel):
     description: str = Field(min_length=1, max_length=50, title='Recipe description')
     ingredients: list[UpdateIngredientSchema] = Field(min_length=1, title='Ingredient list')
     instructions: str = Field(min_length=1, max_length=1000, title='Recipe instructions')
+    category: str | None = Field(default=None, max_length=50, title='Recipe category')
+    origin: str | None = Field(default=None, max_length=20, title='Recipe origin')
     is_public: bool = Field(default=False, title='Recipe public status')

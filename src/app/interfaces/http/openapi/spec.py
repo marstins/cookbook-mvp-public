@@ -114,6 +114,8 @@ def _schemas() -> dict:
                 "id": {"type": "string"},
                 "description": {"type": "string"},
                 "instructions": {"type": "string"},
+                "category": {"type": "string", "nullable": True, "maxLength": 50},
+                "origin": {"type": "string", "nullable": True, "maxLength": 20},
                 "is_public": {"type": "boolean"},
                 "ingredients": {
                     "type": "array",
@@ -140,6 +142,8 @@ def _schemas() -> dict:
                 "title": {"type": "string", "minLength": 1, "maxLength": 40},
                 "description": {"type": "string", "minLength": 1, "maxLength": 50},
                 "instructions": {"type": "string", "minLength": 1, "maxLength": 1000},
+                "category": {"type": "string", "nullable": True, "maxLength": 50},
+                "origin": {"type": "string", "nullable": True, "maxLength": 20},
                 "is_public": {"type": "boolean", "default": False},
                 "ingredients": {
                     "type": "array",
@@ -188,6 +192,8 @@ def _schemas() -> dict:
                 "title": {"type": "string", "nullable": True},
                 "description": {"type": "string", "nullable": True},
                 "instructions": {"type": "string", "nullable": True},
+                "category": {"type": "string", "nullable": True, "maxLength": 50},
+                "origin": {"type": "string", "nullable": True, "maxLength": 20},
                 "ingredients": {
                     "type": "array",
                     "items": {"$ref": "#/components/schemas/DraftIngredient"},
@@ -222,6 +228,8 @@ def _schemas() -> dict:
                 "title": {"type": "string", "nullable": True, "maxLength": 255},
                 "description": {"type": "string", "nullable": True, "maxLength": 255},
                 "instructions": {"type": "string", "nullable": True},
+                "category": {"type": "string", "nullable": True, "maxLength": 50},
+                "origin": {"type": "string", "nullable": True, "maxLength": 20},
                 "ingredients": {
                     "type": "array",
                     "items": {"$ref": "#/components/schemas/DraftIngredient"},
