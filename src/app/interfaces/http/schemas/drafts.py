@@ -27,5 +27,3 @@ class UpdateDraftSchema(BaseModel):
     description: str | None = Field(default=None, max_length=255, title='Recipe description')
     ingredients: list[DraftIngredientSchema] = Field(title='Ingredient list')
     instructions: str | None = Field(default=None, title='Recipe instructions')
-    category: str | None = Field(default=None, max_length=50, title='Draft category')
-    origin: str | None = Field(default=None, max_length=20, title='Draft origin')

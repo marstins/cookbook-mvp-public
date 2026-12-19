@@ -90,11 +90,39 @@ class RecipeService:
         page: int,
         per_page: int,
     ) -> PaginatedRecipesDTO:
-        # TODO: implement the "For You" recommendations.
-        # Stub: returns an empty page so the front end renders its empty state.
+        user = self._user_repository.get_by_id(user_id)
+        if user is None:
+            raise NotFoundError(
+                "User not found",
+                code="USER_NOT_FOUND",
+            )
+        user_recipes_profile = self._recipe_repository.get_recipe_profile_by_user_id(user_id)
+        if not user_recipes_profile:
+            return PaginatedRecipesDTO(
+                        items=[],
+                        pagination=build_pagination_meta(page, per_page, 0),
+                    )
+
+        total_recipes = sum(item.recipe_count for item in user_recipes_profile)
+
+        category_distribution = { cd.category: cd.recipe_count / total_recipes for cd in user_recipes_profile }
+        total_items = self._recipe_repository.count_for_you(
+            user_id,
+            [item.category for item in user_recipes_profile]
+        )
+        offset = (page - 1) * per_page
+        recipes = self._recipe_repository.get_for_you(
+            user_id,
+            category_distribution,
+            offset,
+            per_page,
+        )
+        items = [
+            self._recipe_public_mapper.map_to_public(recipe) for recipe in recipes
+        ]
         return PaginatedRecipesDTO(
-            items=[],
-            pagination=build_pagination_meta(page, per_page, 0),
+            items=items,
+            pagination=build_pagination_meta(page, per_page, total_items),
         )
 
     def get_all_public(

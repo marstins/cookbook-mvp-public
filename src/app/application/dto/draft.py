@@ -12,7 +12,4 @@ class UpdateDraftDTO(BaseModel):
     title: str | None = None
     description: str | None = None
     instructions: str | None = None
-    category: str | None = None
-    origin: str | None = None
     ingredients: list[UpdateIngredientDTO]
-

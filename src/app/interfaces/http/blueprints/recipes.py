@@ -5,6 +5,7 @@ from app.application.dto.recipe import (CreateRecipeDTO, SaveRecipeDTO,
                                         UpdateRecipeDTO)
 from app.domain.exceptions import (ConflictError, NotFoundError,
                                    PersistenceError, UnauthorizedError)
+from app.interfaces.http.schemas.recipes import PredictSchema
 
 from ..schemas import (CreateRecipeSchema, PaginationSchema, SaveRecipeSchema,
                        UpdateRecipeSchema)
@@ -15,6 +16,12 @@ recipes_bp = Blueprint('recipes_bp', __name__)
 
 def get_recipe_service():
     return current_app.extensions['recipe_service']
+
+def get_recipe_category_classifier_service():
+    return current_app.extensions['recipe_category_classifier_service']
+
+def get_recipe_origin_classifier_service():
+    return current_app.extensions['recipe_origin_classifier_service']
 
 
 @recipes_bp.get('/')
@@ -111,10 +118,22 @@ def for_you_recipes():
     except ValidationError as e:
         return validation_error_response(e)
 
-    result = get_recipe_service().get_for_you(
-        user_id,
-        **validated.model_dump(),
-    )
+    try:
+        result = get_recipe_service().get_for_you(
+            user_id,
+            **validated.model_dump(),
+        )
+    except NotFoundError as e:
+        return (
+            jsonify(
+                {
+                    "error": "not_found",
+                    "message": e.message,
+                    "code": e.code,
+                }
+            ),
+            404,
+        )
     return jsonify(result.model_dump(mode="json")), 200
 
 
@@ -298,6 +317,30 @@ def update_recipe(recipe_id: str):
 
     response = updated_recipe.model_dump(mode="json")
     return jsonify(response), 200
+
+
+@recipes_bp.post('/predict-category')
+def predict_recipe_category():
+    data = request.get_json(silent=True) or {}
+    try:
+        validated_payload = PredictSchema.model_validate(data)
+    except ValidationError as e:
+        return validation_error_response(e)
+
+    category = get_recipe_category_classifier_service().predict_category(validated_payload.ingredients)
+    return jsonify({"category": category}), 200
+
+
+@recipes_bp.post('/predict-origin')
+def predict_recipe_origin():
+    data = request.get_json(silent=True) or {}
+    try:
+        validated_payload = PredictSchema.model_validate(data)
+    except ValidationError as e:
+        return validation_error_response(e)
+
+    origin = get_recipe_origin_classifier_service().predict_origin(validated_payload.ingredients)
+    return jsonify({"origin": origin}), 200
 
 
 @recipes_bp.delete('/<string:recipe_id>')

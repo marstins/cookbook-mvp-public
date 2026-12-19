@@ -29,6 +29,8 @@ from app.services.recipe_service import RecipeService
 from app.services.user_service import UserService
 from app.services.draft_service import DraftService
 from app.services.decode_draft_image_service import DecodeDraftImageService
+from app.services.recipe_category_classifier_service import RecipeCategoryClassifierService
+from app.services.recipe_origin_classifier_service import RecipeOriginClassifierService
 
 _repo_root = Path(__file__).resolve().parent.parent.parent
 _instance_dir = _repo_root / "instance"
@@ -82,6 +84,8 @@ recipe_service = RecipeService(
     ingredient_repository,
 )
 auth_service = AuthService(user_repository, password_hasher, user_public_mapper)
+recipe_category_classifier_service = RecipeCategoryClassifierService()
+recipe_origin_classifier_service = RecipeOriginClassifierService()
 draft_mapper = DraftMapper()
 draft_repository = DraftRepository(draft_mapper)
 decode_draft_image_service = DecodeDraftImageService(Config.OCR_SPACE_API_KEY)
@@ -96,6 +100,8 @@ app.extensions["user_service"] = user_service
 app.extensions["recipe_service"] = recipe_service
 app.extensions["auth_service"] = auth_service
 app.extensions["draft_service"] = draft_service
+app.extensions["recipe_category_classifier_service"] = recipe_category_classifier_service
+app.extensions["recipe_origin_classifier_service"] = recipe_origin_classifier_service
 
 app.register_blueprint(users_bp, url_prefix='/users')
 app.register_blueprint(recipes_bp, url_prefix='/recipes')

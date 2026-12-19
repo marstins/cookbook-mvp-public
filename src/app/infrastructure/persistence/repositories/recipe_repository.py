@@ -1,8 +1,8 @@
-from sqlalchemy import select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy.sql.functions import count
 
-from app.domain.models.aggregates.recipe.recipe import (Recipe, RecipeCreate,
+from app.domain.models.aggregates.recipe.recipe import (Recipe, RecipeCreate, RecipeProfile,
                                                         RecipeUpdate)
 from app.infrastructure.persistence.database import db
 from app.infrastructure.persistence.mappers.recipe_mapper import RecipeMapper
@@ -72,6 +72,61 @@ class RecipeRepository:
             .where(RecipeORM.author_id == author_id)
         )
         return int(total or 0)
+
+    def get_recipe_profile_by_user_id(self, user_id: str) -> list[RecipeProfile]:
+        recipe_count = func.count(RecipeORM.id)  # pylint: disable=not-callable
+        rows = db.session.execute(
+            select(RecipeORM.category, recipe_count.label("recipe_count"))
+            .where(RecipeORM.author_id == user_id)
+            .where(RecipeORM.category.is_not(None))
+            .group_by(RecipeORM.category)
+            .order_by(recipe_count.desc())
+        ).all()
+        return [
+            RecipeProfile(category=row.category, recipe_count=row.recipe_count)
+            for row in rows
+        ]
+
+    def get_for_you(
+        self,
+        user_id: str,
+        category_distribution: dict[str, float],
+        offset: int,
+        per_page: int,
+    ) -> list[Recipe]:
+        if not category_distribution:
+            return []
+
+        weight = case(category_distribution, value=RecipeORM.category, else_=0.0)
+        stmt = (
+            select(RecipeORM)
+            .where(RecipeORM.is_public.is_(True))
+            .where(RecipeORM.author_id != user_id)
+            .where(RecipeORM.category.in_(category_distribution.keys()))
+            .options(
+                selectinload(RecipeORM.ingredients),
+                joinedload(RecipeORM.author),
+                joinedload(RecipeORM.original_author),
+            )
+            .order_by(weight.desc(), RecipeORM.created_at.desc())
+            .offset(offset)
+            .limit(per_page)
+        )
+        recipes = db.session.scalars(stmt).all()
+        return [self._recipe_mapper.map_from_orm(recipe) for recipe in recipes]
+
+    def count_for_you(self, user_id: str, categories: list[str] | set[str]) -> int:
+        if not categories:
+            return 0
+
+        stmt = (
+            select(count())
+            .select_from(RecipeORM)
+            .where(RecipeORM.is_public.is_(True))
+            .where(RecipeORM.author_id != user_id)
+            .where(RecipeORM.category.in_(categories))
+        )
+        return int(db.session.scalar(stmt) or 0)
 
     def update(self, recipe_id: str, data: RecipeUpdate) -> Recipe | None:
         recipe_orm = db.session.scalar(

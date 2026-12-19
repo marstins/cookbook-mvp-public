@@ -44,3 +44,8 @@ class Recipe(RecipeBase):
     original_author_id: str | None = None
     original_author_name: str | None = None
     created_at: datetime
+
+
+class RecipeProfile(BaseModel):
+    category: str
+    recipe_count: int

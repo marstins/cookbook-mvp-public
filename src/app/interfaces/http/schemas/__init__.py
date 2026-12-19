@@ -8,7 +8,8 @@ from app.interfaces.http.schemas.recipes import (CreateIngredientSchema,
                                                  CreateRecipeSchema,
                                                  SaveRecipeSchema,
                                                  UpdateIngredientSchema,
-                                                 UpdateRecipeSchema)
+                                                 UpdateRecipeSchema,
+                                                 PredictSchema)
 from app.interfaces.http.schemas.users import (CreateUserSchema,
                                                UpdateUserNameSchema,
                                                UpdateUserPasswordSchema,
@@ -24,6 +25,7 @@ __all__ = [
     "SaveRecipeSchema",
     "UpdateIngredientSchema",
     "UpdateRecipeSchema",
+    "PredictSchema",
     "LoginRequestSchema",
     "PaginationSchema",
     "PaginationResponseSchema",

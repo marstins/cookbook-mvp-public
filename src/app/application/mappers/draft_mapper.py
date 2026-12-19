@@ -11,8 +11,6 @@ class DraftPublicMapper:
             title=draft.title,
             description=draft.description,
             instructions=draft.instructions,
-            category=draft.category,
-            origin=draft.origin,
             ingredients=json.loads(draft.ingredients) if draft.ingredients else draft.ingredients,
             is_draft=True,
             created_at=draft.created_at,

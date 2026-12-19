@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.sql.functions import count
 
 from app.domain.models.aggregates.draft.draft import (Draft, DraftCreate, DraftUpdate)
@@ -54,8 +54,6 @@ class DraftRepository:
         draft_orm.title = data.title
         draft_orm.description = data.description
         draft_orm.instructions = data.instructions
-        draft_orm.category = data.category
-        draft_orm.origin = data.origin
         draft_orm.ingredients = data.ingredients
         db.session.flush()
         db.session.refresh(draft_orm)
