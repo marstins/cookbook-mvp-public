@@ -125,6 +125,10 @@
 
   function renderEditForm(record, container, isDraft) {
     var errorMsg = h("p", { className: "login-error" });
+    var titleError = h("p", { className: "field-error" });
+    var descError = h("p", { className: "field-error" });
+    var ingredientsError = h("p", { className: "field-error" });
+    var instructionsError = h("p", { className: "field-error" });
 
     var titleInput = h("input", {
       type: "text",
@@ -333,22 +337,56 @@
     var form = h("form", { className: "form-create-recipe", novalidate: "true" }, [
       errorMsg,
       h("label", { className: "form-label" }, "Title"),
+      titleError,
       titleInput,
       App.charCounter.attach(titleInput, 40),
       h("label", { className: "form-label" }, "Description"),
+      descError,
       descInput,
       App.charCounter.attach(descInput, 50),
       h("label", { className: "form-label" }, "Ingredients"),
+      ingredientsError,
       ingredientList,
       addIngredientBtn,
       predictGrid,
       predictStatus,
       h("label", { className: "form-label" }, "Instructions"),
+      instructionsError,
       instructionsInput,
       App.charCounter.attach(instructionsInput, 1000),
       toggleSwitch,
       actions,
     ]);
+
+    titleInput.addEventListener("input", function () {
+      titleInput.classList.remove("is-invalid");
+      titleError.textContent = "";
+    });
+    descInput.addEventListener("input", function () {
+      descInput.classList.remove("is-invalid");
+      descError.textContent = "";
+    });
+    instructionsInput.addEventListener("input", function () {
+      instructionsInput.classList.remove("is-invalid");
+      instructionsError.textContent = "";
+    });
+    ingredientList.addEventListener("input", function () {
+      var inputs = ingredientList.querySelectorAll(".ingredient-row input");
+      for (var i = 0; i < inputs.length; i++) inputs[i].classList.remove("is-invalid");
+      ingredientsError.textContent = "";
+    });
+
+    function clearFieldErrors() {
+      titleInput.classList.remove("is-invalid");
+      descInput.classList.remove("is-invalid");
+      instructionsInput.classList.remove("is-invalid");
+      var inputs = ingredientList.querySelectorAll(".ingredient-row input");
+      for (var i = 0; i < inputs.length; i++) inputs[i].classList.remove("is-invalid");
+      titleError.textContent = "";
+      descError.textContent = "";
+      ingredientsError.textContent = "";
+      instructionsError.textContent = "";
+    }
 
     function setLoading(loading) {
       if (submitDraftBtn) {
@@ -409,9 +447,35 @@
     function saveRecipe() {
       var fields = readFields();
       errorMsg.textContent = "";
+      clearFieldErrors();
 
-      if (!fields.title || !fields.description || !fields.instructions || fields.ingredients.length === 0) {
-        errorMsg.textContent = "Fill in all fields and add at least one ingredient.";
+      var firstInvalid = null;
+      if (!fields.title) {
+        titleInput.classList.add("is-invalid");
+        titleError.textContent = "Title is required.";
+        if (!firstInvalid) firstInvalid = titleInput;
+      }
+      if (!fields.description) {
+        descInput.classList.add("is-invalid");
+        descError.textContent = "Description is required.";
+        if (!firstInvalid) firstInvalid = descInput;
+      }
+      if (fields.ingredients.length === 0) {
+        var firstIng = ingredientList.querySelector(".ingredient-row input");
+        if (firstIng) firstIng.classList.add("is-invalid");
+        ingredientsError.textContent = "Add at least one ingredient.";
+        if (!firstInvalid) firstInvalid = firstIng;
+      }
+      if (!fields.instructions) {
+        instructionsInput.classList.add("is-invalid");
+        instructionsError.textContent = "Instructions are required.";
+        if (!firstInvalid) firstInvalid = instructionsInput;
+      }
+
+      if (firstInvalid) {
+        errorMsg.textContent = "Fill in all required fields and add at least one ingredient.";
+        firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstInvalid.focus();
         return;
       }
 

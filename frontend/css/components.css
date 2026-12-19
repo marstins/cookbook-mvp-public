@@ -855,6 +855,25 @@
   box-shadow: 0 0 0 0.1875rem var(--color-primary-light);
 }
 
+.login-input.is-invalid {
+  border-color: var(--color-error);
+}
+
+.login-input.is-invalid:focus {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 0.1875rem rgba(200, 60, 50, 0.18);
+}
+
+.field-error {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  margin-bottom: var(--spacing-xs);
+}
+
+.field-error:empty {
+  display: none;
+}
+
 .login-btn-row {
   display: flex;
   gap: var(--spacing-sm);
