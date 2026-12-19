@@ -208,6 +208,19 @@
       h("span", { className: "detail-date" }, new Date(recipe.created_at).toLocaleDateString("en-US")),
     ];
 
+    if (recipe.category) {
+      metaChildren.push(
+        h("span", { className: "recipe-category-badge" }, recipe.category)
+      );
+    }
+
+    var originLabel = App.originFlags ? App.originFlags.formatLabel(recipe.origin) : "";
+    if (originLabel) {
+      metaChildren.push(
+        h("span", { className: "recipe-category-badge" }, originLabel)
+      );
+    }
+
     var cardChildren = [
       h("div", { className: "detail-header" }, [
         h("div", { className: "detail-title-group" }, [
