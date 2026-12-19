@@ -8,6 +8,59 @@
 
   var NETWORK_ERROR = "Could not connect to the server. Please try again.";
   var GENERIC_ERROR = "An unexpected error occurred. Please try again.";
+  var CATEGORY_OPTIONS = [
+    { value: "pasta", label: "Pasta" },
+    { value: "pizza", label: "Pizza" },
+    { value: "soup", label: "Soup" },
+    { value: "sandwich", label: "Sandwich" },
+    { value: "casserole", label: "Casserole" },
+    { value: "salad", label: "Salad" },
+    { value: "dessert", label: "Dessert" },
+    { value: "bread", label: "Bread" },
+    { value: "appetizer", label: "Appetizer" },
+    { value: "breakfast", label: "Breakfast" },
+    { value: "beverage", label: "Beverage" },
+  ];
+  var PREDICT_HINT =
+    "Optional. Click \"Predict category\" or \"Predict origin\" to let the model suggest values from your ingredients. If you don't click them, no automatic prediction will run — you can still choose or edit both freely.";
+
+  function createOriginSelect(initialValue) {
+    var options = [h("option", { value: "" }, "Select an origin (optional)")];
+    var map = App.originFlags ? App.originFlags.MAP : {};
+    var keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) {
+      var key = keys[i];
+      options.push(
+        h("option", { value: key }, App.originFlags.formatLabel(key))
+      );
+    }
+    var select = h("select", { className: "login-input" }, options);
+    if (initialValue) select.value = initialValue;
+    return select;
+  }
+
+  function isValidOrigin(value) {
+    return !!(value && App.originFlags && App.originFlags.MAP[value]);
+  }
+
+  function createCategorySelect(initialValue) {
+    var options = [h("option", { value: "" }, "Select a category (optional)")];
+    for (var i = 0; i < CATEGORY_OPTIONS.length; i++) {
+      options.push(
+        h("option", { value: CATEGORY_OPTIONS[i].value }, CATEGORY_OPTIONS[i].label)
+      );
+    }
+    var select = h("select", { className: "login-input" }, options);
+    if (initialValue) select.value = initialValue;
+    return select;
+  }
+
+  function isValidCategory(value) {
+    for (var i = 0; i < CATEGORY_OPTIONS.length; i++) {
+      if (CATEGORY_OPTIONS[i].value === value) return true;
+    }
+    return false;
+  }
 
   function extractId(path) {
     var parts = path.split("/");
@@ -122,6 +175,121 @@
       ingredientList.append(createIngredientRow(ingredientList, ""));
     });
 
+    var hasPredicted = false;
+    var categorySelect = createCategorySelect(record.category || "");
+    var predictCategoryBtn = h(
+      "button",
+      { type: "button", className: "btn btn-secondary" },
+      "Predict category"
+    );
+    var categoryRow = h("div", { className: "form-actions" }, [
+      categorySelect,
+      predictCategoryBtn,
+    ]);
+
+    var hasPredictedOrigin = false;
+    var originSelect = createOriginSelect(record.origin || "");
+    var predictOriginBtn = h(
+      "button",
+      { type: "button", className: "btn btn-secondary" },
+      "Predict origin"
+    );
+    var originRow = h("div", { className: "form-actions" }, [
+      originSelect,
+      predictOriginBtn,
+    ]);
+
+    var predictStatus = h("p", { className: "form-hint" }, PREDICT_HINT);
+    var predictGrid = h("div", { className: "form-predict-grid" }, [
+      h("div", { className: "form-predict-col" }, [
+        h("label", { className: "form-label" }, "Category"),
+        categoryRow,
+      ]),
+      h("div", { className: "form-predict-col" }, [
+        h("label", { className: "form-label" }, "Origin"),
+        originRow,
+      ]),
+    ]);
+
+    ingredientList.addEventListener("input", function () {
+      if (hasPredicted || hasPredictedOrigin) {
+        predictStatus.textContent =
+          "Ingredients changed — click \"Predict category\" or \"Predict origin\" again to update the suggestion.";
+      }
+    });
+
+    predictCategoryBtn.addEventListener("click", function () {
+      var ingredients = collectIngredients(ingredientList).map(function (item) {
+        return item.description;
+      });
+      errorMsg.textContent = "";
+
+      if (ingredients.length === 0) {
+        errorMsg.textContent = "Add at least one ingredient before predicting the category.";
+        return;
+      }
+
+      predictCategoryBtn.disabled = true;
+      predictCategoryBtn.textContent = "Predicting...";
+
+      App.http
+        .post("/recipes/predict-category", { ingredients: ingredients })
+        .then(function (res) {
+          var predicted = res && res.category ? String(res.category) : "";
+          if (!isValidCategory(predicted)) {
+            errorMsg.textContent = "Could not predict a valid category. Please choose one manually.";
+            return;
+          }
+          categorySelect.value = predicted;
+          hasPredicted = true;
+          predictStatus.textContent =
+            "Suggested category: " + predicted + ". You can edit it anytime before or after saving.";
+        })
+        .catch(function (err) {
+          errorMsg.textContent = extractErrorMessage(err);
+        })
+        .finally(function () {
+          predictCategoryBtn.disabled = false;
+          predictCategoryBtn.textContent = "Predict category";
+        });
+    });
+
+    predictOriginBtn.addEventListener("click", function () {
+      var ingredients = collectIngredients(ingredientList).map(function (item) {
+        return item.description;
+      });
+      errorMsg.textContent = "";
+
+      if (ingredients.length === 0) {
+        errorMsg.textContent = "Add at least one ingredient before predicting the origin.";
+        return;
+      }
+
+      predictOriginBtn.disabled = true;
+      predictOriginBtn.textContent = "Predicting...";
+
+      App.http
+        .post("/recipes/predict-origin", { ingredients: ingredients })
+        .then(function (res) {
+          var predicted = res && res.origin ? String(res.origin) : "";
+          if (!isValidOrigin(predicted)) {
+            errorMsg.textContent = "Could not predict a valid origin. Please choose one manually.";
+            return;
+          }
+          originSelect.value = predicted;
+          hasPredictedOrigin = true;
+          predictStatus.textContent =
+            "Suggested origin: " + App.originFlags.formatLabel(predicted) + ". You can edit it anytime before or after saving.";
+        })
+        .catch(function (err) {
+          errorMsg.textContent = extractErrorMessage(err);
+        })
+        .finally(function () {
+          predictOriginBtn.disabled = false;
+          predictOriginBtn.textContent = "Predict origin";
+        });
+    });
+
     var submitDraftBtn = null;
     if (isDraft) {
       submitDraftBtn = h(
@@ -173,6 +341,8 @@
       h("label", { className: "form-label" }, "Ingredients"),
       ingredientList,
       addIngredientBtn,
+      predictGrid,
+      predictStatus,
       h("label", { className: "form-label" }, "Instructions"),
       instructionsInput,
       App.charCounter.attach(instructionsInput, 1000),
@@ -194,6 +364,10 @@
       discardBtn.disabled = loading;
       discardBtn.textContent = isDraft ? "Discard draft" : "Delete recipe";
       addIngredientBtn.disabled = loading;
+      categorySelect.disabled = loading;
+      predictCategoryBtn.disabled = loading;
+      originSelect.disabled = loading;
+      predictOriginBtn.disabled = loading;
       titleInput.disabled = loading;
       descInput.disabled = loading;
       instructionsInput.disabled = loading;
@@ -205,6 +379,8 @@
         description: descInput.value.trim(),
         instructions: instructionsInput.value.trim(),
         ingredients: collectIngredients(ingredientList),
+        category: categorySelect.value || null,
+        origin: originSelect.value || null,
       };
     }
 
@@ -246,6 +422,8 @@
         description: fields.description,
         instructions: fields.instructions,
         ingredients: fields.ingredients,
+        category: fields.category,
+        origin: fields.origin,
         is_public: toggleCheckbox.checked,
       };
 

@@ -26,8 +26,23 @@
       window.location.hash = "#/recipe/" + recipe.id;
     });
 
-    var bodyChildren = [
+    var headerChildren = [
       h("h3", { className: "recipe-card-title" }, recipe.title),
+    ];
+    var originFlag = App.originFlags ? App.originFlags.getFlag(recipe.origin) : "";
+    if (originFlag) {
+      var originLabel = App.originFlags.formatLabel(recipe.origin);
+      headerChildren.push(
+        h("span", {
+          className: "recipe-origin-flag",
+          title: originLabel,
+          "aria-label": originLabel,
+        }, originFlag)
+      );
+    }
+
+    var bodyChildren = [
+      h("div", { className: "recipe-card-header" }, headerChildren),
       h("p", { className: "recipe-card-desc" }, recipe.description),
       h("span", { className: "recipe-card-label" }, "Ingredients"),
       ingredientsList,
@@ -50,10 +65,20 @@
       );
     }
 
+    var metaChildren = [];
+    if (recipe.category) {
+      metaChildren.push(
+        h("span", { className: "recipe-category-badge" }, recipe.category)
+      );
+    }
+    metaChildren.push(
+      h("span", { className: "recipe-card-author" }, recipe.author_name)
+    );
+
     return h("div", { className: "recipe-card" }, [
       h("div", { className: "recipe-card-body" }, bodyChildren),
       h("div", { className: "recipe-card-footer" }, [
-        h("span", { className: "recipe-card-author" }, recipe.author_name),
+        h("div", { className: "recipe-card-meta" }, metaChildren),
         viewBtn,
       ]),
     ]);
