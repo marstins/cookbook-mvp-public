@@ -143,6 +143,26 @@ USERS = [
                     "Toss with cooked penne and fresh basil."
                 ),
             },
+            {
+                "title": "Classic Tiramisu",
+                "description": "Espresso-soaked Italian dessert",
+                "category": "dessert",
+                "origin": "italian",
+                "is_public": True,
+                "ingredients": [
+                    "250g mascarpone cheese",
+                    "200g ladyfinger biscuits",
+                    "1 cup brewed espresso",
+                    "3 egg yolks",
+                    "1/2 cup sugar",
+                    "2 tbsp cocoa powder",
+                ],
+                "instructions": (
+                    "Whisk egg yolks and sugar, then fold in mascarpone.\n"
+                    "Dip ladyfingers briefly in cooled espresso and layer in a dish.\n"
+                    "Spread mascarpone cream, chill 4 hours and dust with cocoa."
+                ),
+            },
         ],
     },
     {
@@ -208,6 +228,26 @@ USERS = [
                     "Whisk dry ingredients in a bowl.\n"
                     "Stir in buttermilk, eggs and melted butter until just combined.\n"
                     "Cook ladles of batter on a greased griddle until golden."
+                ),
+            },
+            {
+                "title": "Crispy Spanish Churros",
+                "description": "Fried dough dusted with cinnamon",
+                "category": "dessert",
+                "origin": "spanish",
+                "is_public": True,
+                "ingredients": [
+                    "1 cup water",
+                    "2 tbsp butter",
+                    "1 cup all-purpose flour",
+                    "2 eggs",
+                    "1/2 cup sugar",
+                    "1 tsp ground cinnamon",
+                ],
+                "instructions": (
+                    "Boil water and butter, then stir in flour until a dough forms.\n"
+                    "Beat in eggs, pipe strips into hot oil and fry until golden.\n"
+                    "Toss warm churros in cinnamon sugar."
                 ),
             },
         ],
@@ -296,6 +336,25 @@ USERS = [
                     "Steep black tea and star anise in hot water for 5 minutes.\n"
                     "Strain and stir in condensed milk until dissolved.\n"
                     "Pour over ice and float evaporated milk on top."
+                ),
+            },
+            {
+                "title": "Vanilla Creme Brulee",
+                "description": "Silky custard with caramel crust",
+                "category": "dessert",
+                "origin": "french",
+                "is_public": True,
+                "ingredients": [
+                    "2 cups heavy cream",
+                    "5 egg yolks",
+                    "1/2 cup granulated sugar",
+                    "1 tsp vanilla extract",
+                    "1 pinch salt",
+                ],
+                "instructions": (
+                    "Warm cream with vanilla, then temper into whisked yolks and sugar.\n"
+                    "Bake ramekins in a water bath at 160 C until set and chill.\n"
+                    "Sprinkle sugar on top and torch until crisp and golden."
                 ),
             },
         ],
