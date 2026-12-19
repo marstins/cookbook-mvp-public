@@ -1,198 +1,189 @@
-# Cookbook API
+# Cookbook MVP: Classificação de Receitas com Machine Learning
 
-API HTTP da aplicação Cookbook: cadastro de usuários, autenticação, receitas (públicas, privadas e descoberta) e rascunhos importados a partir da foto de uma receita.
+Aplicação full stack de livro de receitas (**Cookbook**) integrada a dois modelos clássicos de Machine Learning (`scikit-learn`):
 
-O front-end que consome esta API está no repositório `cookbook-front`.
+- **Categoria** da receita (11 classes), prevista a partir dos ingredientes.
+- **Origem culinária** da receita (27 classes), também prevista a partir dos ingredientes.
+
+As categorias alimentam recomendações personalizadas na aba **For You**.
+
+## Sumário
+
+- [Arquitetura](#arquitetura)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Como rodar](#como-rodar)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Machine Learning e notebooks](#machine-learning-e-notebooks)
+- [Testes automatizados (PyTest)](#testes-automatizados-pytest)
+- [Principais endpoints da API](#principais-endpoints-da-api)
+- [Reflexão sobre privacidade e segurança](#reflexão-sobre-privacidade-e-segurança)
+
+---
 
 ## Arquitetura
-
-![Fluxograma da arquitetura: o usuário usa o cookbook-front no navegador; o front chama a cookbook-api por REST (GET, POST, PUT e DELETE); a API grava no SQLite e envia a imagem da receita ao OCR.space, que devolve o texto extraído.](docs/arquitetura.png)
-
-O mesmo diagrama em mermaid (fonte também em `docs/arquitetura.mmd`):
 
 ```mermaid
 flowchart LR
     U(("Usuário")) -->|navegador| F
 
-    subgraph projeto["Desenvolvido neste projeto"]
-        F["cookbook-front<br/>SPA em Vanilla JS"]
-        A["cookbook-api<br/>Flask + SQLAlchemy"]
-        DB[("SQLite<br/>receitas, usuários,<br/>rascunhos")]
+    subgraph projeto["Monorepo cookbook-mvp-public"]
+        F["frontend/<br/>SPA em Vanilla JS (Nginx :8080)"]
+        A["src/<br/>API Flask + SQLAlchemy (:5000)"]
+        M["ml/models/<br/>category_model.pkl<br/>origin_model.pkl"]
+        DB[("SQLite<br/>usuários e receitas")]
     end
 
-    O["OCR.space<br/>API externa de OCR"]
-
-    F -->|"REST/JSON<br/>GET POST PUT DELETE"| A
+    F -->|"REST/JSON"| A
+    A -->|"joblib (carregado 1x)"| M
     A -->|"leitura e escrita"| DB
-    A -->|"POST /parse/image<br/>base64Image"| O
-    O -->|"ParsedText"| A
 ```
 
-O front nunca fala com o OCR.space: a chamada sai da API, que guarda a chave fora do navegador e devolve o resultado já como rascunho.
+- **Front-end (`frontend/`):** SPA em Vanilla JS, servida na porta `8080`. Permite cadastrar e editar receitas com predição sob demanda (**Predict category** e **Predict origin**), exibe badges de categoria e bandeirinhas de origem nos cards, e oferece as abas **Discover** (receitas públicas) e **For You** (recomendações ponderadas).
+- **Back-end (`src/`):** API REST em Flask + SQLAlchemy + Pydantic. Carrega os pipelines `.pkl` uma única vez na inicialização, expõe os endpoints de predição e valida `category` e `origin` por `Literal` fechado.
+- **Machine Learning (`ml/`):** amostras balanceadas do dataset Food.com, scripts de preparação, notebooks de treinamento e avaliação, e pipelines exportados com `joblib`.
+- **Testes (`tests/`):** suíte PyTest de qualidade dos modelos (formato da saída, thresholds de `accuracy` e `F1-macro` em holdouts fixos e latência de inferência).
 
-> **Importação por foto precisa de uma chave do OCR.space.** Sem ela, todo o resto funciona, mas o botão **Enviar arquivo** do front responde com erro (`POST /drafts/` devolve 502 com `OCR_NOT_CONFIGURED`). A chave é gratuita: crie uma em https://ocr.space/ocrapi, copie `.env.example` para `.env` na raiz deste repositório e coloque a chave em `OCR_SPACE_API_KEY` antes de subir a API.
+---
 
-## Dependências
-
-- Python 3.12 (ou 3.10+)
-- Pacotes em `requirements.txt` (Flask, Flask-SQLAlchemy, Flask-CORS, Pydantic, argon2-cffi, requests)
-- Uma chave gratuita do OCR.space, necessária apenas para a importação por foto
-
-## Variáveis de ambiente
-
-Copie `.env.example` para `.env` e preencha:
-
-| Variável | Obrigatória | Uso |
-| --- | --- | --- |
-| `OCR_SPACE_API_KEY` | Para importar por foto | Chave do OCR.space. Sem ela, `POST /drafts/` responde 502 com `OCR_NOT_CONFIGURED`. |
-| `DATABASE_URL` | Não | URL do banco. Vazia, usa SQLite em `instance/app.sqlite`. |
-| `MAX_UPLOAD_BYTES` | Não | Tamanho máximo do arquivo enviado. Padrão `1048576` (1 MiB, limite do plano gratuito do OCR.space). |
-
-O `.env` não é versionado.
-
-## Executar
-
-### Localmente
-
-Na raiz do repositório (`cookbook-api`):
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Carregue as variáveis e suba o Flask (sempre na raiz do repositório, com o `PYTHONPATH` apontando para `src`):
-
-```bash
-set -a && source .env && set +a
-export PYTHONPATH=src
-flask --app app.app run --debug
-```
-
-No Windows, ao ativar a venv use `.venv\Scripts\activate` em vez de `source .venv/bin/activate`.
-
-### Dados de exemplo
-
-Para a aplicação não abrir vazia:
-
-```bash
-PYTHONPATH=src flask --app app.app seed
-```
-
-O comando cria dois usuários com receitas públicas e privadas e pode ser executado mais de uma vez sem duplicar nada:
-
-| Usuário | E-mail | Senha |
-| --- | --- | --- |
-| Vó Maria | `maria@cookbook.dev` | `cookbook123` |
-| Chef Joao | `joao@cookbook.dev` | `cookbook123` |
-
-### Com Docker
-
-Este repositório tem o `docker-compose.yml` que sobe a API e o front juntos. Os dois repositórios precisam estar lado a lado:
+## Estrutura do repositório
 
 ```text
-workstation/
-├── cookbook-api/
-└── cookbook-front/
+cookbook-mvp-public/
+├── docker-compose.yml        # Orquestra API (:5000) e front-end (:8080)
+├── Dockerfile                # Imagem da API Flask + ml/models
+├── requirements.txt          # Dependências Python (versão do scikit-learn fixada)
+├── frontend/                 # SPA Vanilla JS + Dockerfile Nginx
+├── src/app/                  # API Flask (blueprints, services, schemas, ORM, seed)
+├── ml/
+│   ├── data/                 # Amostras balanceadas (category e origin)
+│   ├── models/               # Pipelines exportados (category_model.pkl, origin_model.pkl)
+│   ├── notebooks/            # Notebooks de treinamento e avaliação
+│   ├── category_mapping.md   # Regras de mapeamento das 11 categorias
+│   └── origin_mapping.md     # Regras de mapeamento das 27 origens
+└── tests/
+    ├── fixtures/             # Holdouts fixos (20% estratificados, fora do treino)
+    ├── test_category_model_performance.py
+    └── test_origin_model_performance.py
 ```
 
-Na raiz de `cookbook-api`, com o `.env` preenchido:
+---
+
+## Como rodar
+
+### Opção 1: Docker Compose (recomendado)
+
+Na raiz do repositório:
 
 ```bash
 docker compose up --build
 ```
 
-O comando é `docker compose`, com espaço (Compose v2). O antigo `docker-compose`, com hífen, foi descontinuado e costuma não estar instalado.
+| Serviço | Endereço |
+|---|---|
+| Front-end | `http://localhost:8080` |
+| API | `http://localhost:5000` |
+| Documentação OpenAPI (Swagger) | `http://localhost:5000/docs` |
 
-No Linux, o Docker só aceita comandos de root ou de quem está no grupo `docker`. Sem o grupo, use `sudo docker compose up --build`. No Windows e no Mac, o Docker Desktop dispensa os dois.
+O `seed` já é executado automaticamente na inicialização do container (também pode ser reexecutado com `docker compose exec api flask seed`), criando os seguintes usuários de exemplo em inglês com `category` e `origin` preenchidos (senha padrão: `cookbook123`):
 
-- Front: http://127.0.0.1:8080
-- API: http://127.0.0.1:5000
-- Swagger: http://127.0.0.1:5000/docs
+| E-mail |
+|---|
+| `maria@cookbook.dev` |
+| `joao@cookbook.dev` |
+| `elena@cookbook.dev` |
+| `kenji@cookbook.dev` |
 
-O container da API roda o `seed` antes de subir. O banco fica no volume `api-data` e sobrevive a `docker compose down`; para zerar, use `docker compose down -v`.
+### Opção 2: Localmente (sem Docker)
 
-## Documentação das rotas
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 
-Swagger UI em **http://127.0.0.1:5000/docs**. O JSON OpenAPI está em **/openapi.json**.
-
-Rotas que identificam o usuário leem o header `user-id`, preenchido pelo front com o id devolvido no login.
-
-| Recurso | Rotas |
-| --- | --- |
-| Autenticação | `POST /auth/` |
-| Usuários | `GET POST /users/`, `GET DELETE /users/<id>`, `PATCH /users/<id>/change-name`, `PATCH /users/<id>/change-password` |
-| Receitas | `GET POST /recipes/`, `GET /recipes/discover`, `GET /recipes/author/<id>`, `POST /recipes/save`, `GET PUT DELETE /recipes/<id>` |
-| Rascunhos | `GET POST /drafts/`, `GET /drafts/author/<id>`, `GET PUT DELETE /drafts/<id>` |
-
-### Erros de validação
-
-Dados inválidos respondem 422 com as mensagens em português, uma por campo:
-
-```json
-{
-  "error": "validation_error",
-  "message": "Título: máximo de 40 caracteres. Ingrediente 3: obrigatório.",
-  "code": "VALIDATION_ERROR",
-  "errors": [
-    { "field": "title", "message": "Título: máximo de 40 caracteres." },
-    { "field": "ingredients.2.description", "message": "Ingrediente 3: obrigatório." }
-  ]
-}
+PYTHONPATH=src flask --app app.app seed
+PYTHONPATH=src flask --app app.app run --port 5000
 ```
 
-O front mostra o `message`. A tradução fica em `src/app/interfaces/http/validation.py`.
+Em outro terminal, sirva o front-end estático:
 
-## Importação de receitas por foto
+```bash
+python3 -m http.server 8080 --directory frontend
+```
 
-1. O front lê o arquivo (PNG, JPG ou PDF, até 1 MiB) como data URI e envia em `POST /drafts/` no campo `source_data`.
-2. A API envia o arquivo ao OCR.space e recebe o texto extraído.
-3. Se o texto tiver os cabeçalhos **Ingredients** e **Instructions** (ou **Directions**), a API separa título, ingredientes (uma linha por item) e instruções. Sem esses cabeçalhos, nada é adivinhado: o texto inteiro vai para `instructions`.
-4. O resultado é salvo na tabela `drafts` e devolvido com `is_draft: true`.
-5. O usuário corrige o formulário no front e pode salvar o rascunho (`PUT /drafts/<id>`) ou criar a receita (`POST /recipes/` seguido de `DELETE /drafts/<id>`).
+---
 
-Os rascunhos ficam em uma tabela separada das receitas porque são incompletos por natureza: título, descrição e ingredientes podem vir vazios, o que as colunas `NOT NULL` de `recipes` não permitem.
+## Variáveis de ambiente
 
-| Situação | Resposta |
-| --- | --- |
-| Arquivo acima de `MAX_UPLOAD_BYTES` | 413 `REQUEST_TOO_LARGE` |
-| `source_data` fora do formato de data URI aceito | 422 com `errors` |
-| Arquivo sem texto legível | 422 `UNREADABLE_FILE` |
-| OCR.space fora do ar, com erro ou sem chave configurada | 502 |
+Copie `.env.example` para `.env` se precisar customizar alguma variável.
 
-## API externa: OCR.space
+| Variável | Padrão | Descrição |
+|---|---|---|
+| `DATABASE_URL` | `sqlite:///instance/app.sqlite` | String de conexão do SQLAlchemy |
+| `MAX_UPLOAD_BYTES` | `1048576` (1 MB) | Tamanho máximo de upload |
+| `OCR_SPACE_API_KEY` | *(vazio)* | Chave opcional do OCR.space para importação de rascunhos |
 
-Este projeto usa a [OCR.space Free OCR API](https://ocr.space/ocrapi) para extrair o texto de fotos e PDFs de receitas enviados pelo usuário.
+### Como obter a chave do OCR.space (opcional)
 
-- **Serviço:** OCR.space, serviço comercial de OCR com plano gratuito.
-- **Licença de uso:** serviço proprietário, sem licença de código aberto. O uso é regido pelos termos do OCR.space, e o plano gratuito é usado aqui para fins acadêmicos, dentro dos limites abaixo. Os termos estão em https://ocr.space/ (consultar antes de uso comercial).
-- **Cadastro:** obrigatório. A chave gratuita é obtida por registro no site e enviada no header `apikey`. Neste projeto ela vem da variável de ambiente `OCR_SPACE_API_KEY` e não é versionada.
-- **Limites do plano gratuito:** arquivos de até 1 MB; 500 requisições por dia por IP; 25.000 conversões por mês nos engines 1 e 2 e 2.500 por mês no engine 3.
+A importação de rascunhos a partir de imagem ou PDF é opcional neste MVP. Para habilitá-la:
 
-### Rota consumida
+1. Acesse [ocr.space/ocrapi](https://ocr.space/ocrapi) e clique em **Register for a free key**.
+2. Preencha o cadastro e siga as instruções enviadas para obter sua chave.
+3. Defina o valor recebido em `OCR_SPACE_API_KEY` no arquivo `.env`.
 
-`POST https://api.ocr.space/parse/image`
+---
 
-| Parâmetro | Uso neste projeto |
-| --- | --- |
-| `base64Image` | Imagem ou PDF da receita, como data URI |
-| `language` | `eng` |
-| `OCREngine` | `3`, por lidar melhor com escrita à mão |
-| `isTable` | `true`, para o texto voltar linha a linha |
+## Machine Learning e notebooks
 
-A resposta é consumida em `ParsedResults[0].ParsedText`, com `IsErroredOnProcessing` usado para detectar falha. O texto extraído é tratado dentro da própria aplicação; o usuário nunca é redirecionado para o serviço externo.
+Os dois modelos comparam 8 pipelines: `TfidfVectorizer` combinado com KNN, Árvore de Decisão, Naive Bayes Multinomial e SVM Linear, cada um com e sem `StandardScaler(with_mean=False)`. A seleção usa validação cruzada estratificada (5 folds, `F1-macro`) e otimização via `GridSearchCV`.
 
-## O que foi construído neste MVP
+| Modelo | Classes | Artefato | Holdout (20% estratificado) | Notebook |
+|---|---|---|---|---|
+| Categoria | 11 | `ml/models/category_model.pkl` | 880 receitas | [GitHub](ml/notebooks/recipe_category_classifier.ipynb) · [Colab](https://colab.research.google.com/github/marstins/cookbook-mvp-public/blob/main/ml/notebooks/recipe_category_classifier.ipynb) |
+| Origem culinária | 27 | `ml/models/origin_model.pkl` | 2.069 receitas | [GitHub](ml/notebooks/recipe_origin_classifier.ipynb) · [Colab](https://colab.research.google.com/github/marstins/cookbook-mvp-public/blob/main/ml/notebooks/recipe_origin_classifier.ipynb) |
 
-Já existia antes: usuários, autenticação, CRUD de receitas, descoberta de receitas públicas, cópia de receitas de outros usuários e o Swagger.
+Os notebooks carregam os CSVs diretamente pela URL `raw` do GitHub e podem ser executados do zero no Google Colab, sem configuração adicional.
 
-Adicionado neste MVP:
+---
 
-- Tabela, repositório, service e rotas de rascunhos (`/drafts`).
-- Integração com o OCR.space e separação do texto pelos cabeçalhos declarados.
-- Checagem de autoria em `PUT` e `DELETE` de receitas e rascunhos.
-- Limite de tamanho do corpo da requisição (`MAX_CONTENT_LENGTH`) com resposta 413.
-- Erros de validação traduzidos para português, com o nome do campo.
-- Rotas de rascunho no Swagger.
-- Comando `seed`, Dockerfile e `docker-compose.yml`.
+## Testes automatizados (PyTest)
+
+Os testes validam os modelos exportados (`.pkl`) sobre os holdouts fixos versionados em `tests/fixtures/`. Verificam o formato válido das predições, o desempenho mínimo (`accuracy` e `F1-macro`) e a latência de inferência em lote.
+
+```bash
+PYTHONPATH=src pytest -v
+```
+
+| Arquivo | Critérios de falha |
+|---|---|
+| `tests/test_category_model_performance.py` | `accuracy < 0.60`, `F1-macro < 0.60` ou saída fora das 11 classes válidas |
+| `tests/test_origin_model_performance.py` | `accuracy < 0.42`, `F1-macro < 0.40` ou saída fora das 27 classes válidas |
+
+---
+
+## Principais endpoints da API
+
+| Método | Rota | Descrição |
+|---|---|---|
+| `POST` | `/auth/login` | Autenticação de usuário |
+| `POST` | `/users/` | Cadastro de usuário |
+| `POST` | `/recipes/predict-category` | Prevê a categoria a partir de `{"ingredients": [...]}` |
+| `POST` | `/recipes/predict-origin` | Prevê a origem culinária a partir de `{"ingredients": [...]}` |
+| `GET` | `/recipes/discover` | Lista receitas públicas de outros usuários |
+| `GET` | `/recipes/for-you` | Recomenda receitas públicas ponderadas pelo perfil de categorias do usuário |
+| `GET`, `POST`, `PUT`, `DELETE` | `/recipes/...` | CRUD de receitas |
+
+---
+
+## Reflexão sobre privacidade e segurança
+
+Os modelos implementados neste MVP não lidam diretamente com dados sensíveis, tratando apenas de categorias e origens das receitas. Contudo, o ato de categorizar e, portanto, criar um perfil (como é feito no endpoint `/recipes/for-you`) a partir das receitas que o usuário possui salvas gera insumo para identificar padrões de comportamento do usuário.
+
+Esse perfilamento pode levar à **inferência de dados sensíveis**: a combinação de ingredientes, categorias e origens culinárias pode revelar indiretamente condições de saúde (ex.: dietas sem glúten ou sem açúcar), crenças religiosas (ex.: ausência de carne suína, padrões halal ou kosher) ou origem cultural e étnica, mesmo sem o usuário declarar essas informações explicitamente.
+
+Para mitigar esses riscos, algumas decisões foram adotadas desde o desenho deste MVP:
+
+- **Predição opcional e sob demanda:** os modelos só são acionados quando o usuário clica em *Predict category* ou *Predict origin*, com total liberdade para editar ou deixar os campos vazios antes ou depois de salvar.
+- **Minimização de dados:** os endpoints `/recipes/predict-category` e `/recipes/predict-origin` recebem apenas a lista de ingredientes, sem associação a `user_id` e sem persistência de logs das entradas. Já o `/recipes/for-you` calcula a distribuição de categorias em tempo de consulta, sem armazenar uma tabela dedicada de perfil comportamental.
+- **Separação de fluxos:** a aba **Discover** permanece neutra e sem perfilamento, e as recomendações ponderadas ficam isoladas na aba **For You**.
+
+Em um ambiente de produção, evoluções recomendadas incluem oferecer *opt-out* explícito do perfilamento de recomendações, transparência na interface sobre o motivo pelo qual uma receita foi sugerida e garantia de exclusão completa dos dados quando o usuário encerrar sua conta.
